@@ -1,0 +1,151 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state orbit = grid(8, 1);
+state radius = grid(8, 1);
+state colors = grid(8, 1);
+state yearRate = grid(8, 1);
+state dayRate = grid(8, 1);
+state seed = 827;
+state closeup = true;
+
+on setup() {
+    image(280, 304);
+    fps(30);
+    // 内側から順に公転半径、見た目の半径、RGB、公転と自転の演出用の速さ。
+    // どの惑星も動きが見えるように実際の距離比や周期比は縮めている。
+    // 水星
+    put(orbit, 0, 21);
+    put(radius, 0, 2);
+    put(colors, 0, 12562859);
+    put(yearRate, 0, 190);
+    put(dayRate, 0, 22);
+
+    // 金星
+    put(orbit, 1, 32);
+    put(radius, 1, 3);
+    put(colors, 1, 15576941);
+    put(yearRate, 1, 126);
+    put(dayRate, 1, -15);
+
+    // 地球
+    put(orbit, 2, 44);
+    put(radius, 2, 4);
+    put(colors, 2, 4955636);
+    put(yearRate, 2, 90);
+    put(dayRate, 2, 125);
+
+    // 火星
+    put(orbit, 3, 56);
+    put(radius, 3, 3);
+    put(colors, 3, 15562323);
+    put(yearRate, 3, 68);
+    put(dayRate, 3, 110);
+
+    // 木星
+    put(orbit, 4, 74);
+    put(radius, 4, 8);
+    put(colors, 4, 15773042);
+    put(yearRate, 4, 41);
+    put(dayRate, 4, 212);
+
+    // 土星
+    put(orbit, 5, 95);
+    put(radius, 5, 7);
+    put(colors, 5, 16768132);
+    put(yearRate, 5, 32);
+    put(dayRate, 5, 185);
+
+    // 天王星
+    put(orbit, 6, 114);
+    put(radius, 6, 5);
+    put(colors, 6, 9037275);
+    put(yearRate, 6, 24);
+    put(dayRate, 6, -83);
+
+    // 海王星
+    put(orbit, 7, 130);
+    put(radius, 7, 5);
+    put(colors, 7, 7701237);
+    put(yearRate, 7, 18);
+    put(dayRate, 7, 97);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down { closeup = !closeup; }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#090f24);
+    seed = 827;
+    repeat 176 as i {
+        seed = nextSeed(seed);
+        pixel(mod(seed, 280), mod(seed / 280, 304), #627098);
+    }
+    repeat 8 as planet {
+        let r = float(get(orbit, planet));
+        repeat 144 as mark {
+            let a = float(mark) * 6.283185 / 144.0;
+            pixel(integer(140.5 + r * cos(a)), integer(140.5 + r * sin(a)), #29344f);
+        }
+    }
+    let sun = point(140.0, 140.0);
+    circle(sun, 17.0, #4b2d36);
+    circle(sun, 14.0, #be5135);
+    circle(sun, 12.0, #ff9735);
+    circle(sun, 10.0, #ffdb61);
+    circle(point(138.0, 138.0), 7.0, #fff098);
+
+    repeat 8 as i {
+        let angle = float(i) * 2.39 - t * float(get(yearRate, i)) * 0.01;
+        let spin = float(i) * 1.1 - t * float(get(dayRate, i)) * 0.021;
+        let distance = float(get(orbit, i));
+        let size = float(get(radius, i));
+        let x = 140.0 + distance * cos(angle);
+        let y = 140.0 + distance * sin(angle);
+        let color = rgb(get(colors, i));
+        // 土星の輪の奥半分は本体の前に、手前半分は本体の後に描く。
+        repeat 2 as half {
+            if half == 1 {
+                circle(point(x, y), size, color);
+                let d = size * 0.54;
+                circle(point(x + d * cos(spin), y + d * sin(spin)), 1.1, #33334e);
+                circle(point(x - d * cos(spin), y - d * sin(spin)), 1.0, #fff8d4);
+            }
+            if i == 5 {
+                repeat 48 as j {
+                    let a = float(half + 1) * 3.141593 + float(j) * 0.067;
+                    let dx = 12.0 * cos(a);
+                    let dy = 3.5 * sin(a) - 0.32 * dx;
+                    circle(point(x + dx, y + dy), 0.85, #dfb485);
+                }
+            }
+        }
+        if i == 2 {
+            circle(point(x + 7.5 * cos(t * 3.8), y - 7.5 * sin(t * 3.8)), 1.3, #e4e5d3);
+        }
+        // 下端の拡大図では小さな惑星の自転も追える。
+        if closeup {
+            let sx = 14.0 + 36.0 * float(i);
+            let sy = 289.0;
+            circle(point(sx, sy), 10.0, #0c182e);
+            circle(point(sx, sy), 8.0, color);
+            circle(point(sx + 4.6 * cos(spin), sy + 4.6 * sin(spin)), 2.1, #33334e);
+            circle(point(sx - 4.6 * cos(spin), sy - 4.6 * sin(spin)), 1.5, #fff8d4);
+        }
+    }
+}

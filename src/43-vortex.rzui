@@ -1,0 +1,52 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state dye = grid(144, 144);
+state back = grid(144, 144);
+state empty = grid(144, 144);
+state u = grid(144, 144);
+state v = grid(144, 144);
+state colors = grid(256, 1);
+state black = grid(1, 1);
+
+on setup() {
+    image(144, 144);
+    fps(30);
+    // 中心からの距離に比例する、接線方向の速度。
+    ramp(u, 0, -1, 72, 1);
+    ramp(v, 1, 0, -72, 1);
+    repeat 256 as i {
+        put(colors, i, (12 + i / 3) * 65536 + (22 + i * 9 / 10) * 256 + 41 + i * 4 / 5);
+    }
+    splat(dye, point(72.0, 32.0), 12, 255);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && (kind == down || kind == move) {
+        splat(dye, point(float(integer(x)), float(integer(y))), 10, 255);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        // 逆向きにたどった点から補間し、前の濃さの 253/256 を残す。
+        let unit = clamp(integer(0.7 / dt), 8, 8192);
+        warp(back, dye, u, v, unit, 253);
+        swap(dye, back);
+        let x = 72 + integer(38.0 * cos(t * 1.1));
+        splat(dye, point(float(x), 72.0), 5, 255);
+    }
+}
+
+on draw() {
+    palette(dye, empty, colors, black, #000000);
+}

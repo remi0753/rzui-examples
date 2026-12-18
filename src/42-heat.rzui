@@ -1,0 +1,57 @@
+rzui 2;
+
+state paused = false;
+state heat = grid(128, 96);
+state indices = grid(128, 96);
+state next = grid(128, 96);
+state zero = grid(128, 96);
+state fire = grid(256, 1);
+state black = grid(1, 1);
+state stepTime = 0.0;
+
+on setup() {
+    image(128, 96);
+    fps(30);
+    repeat 256 as i {
+        let r = min(255, 16 + i * 2);
+        let g = min(255, 21 + i * i / 240);
+        let b = min(230, 44 + i * 3 / 4);
+        put(fire, i, r * 65536 + g * 256 + b);
+    }
+    splat(heat, point(38.0, 44.0), 17, 65280);
+    splat(heat, point(88.0, 56.0), 23, 65280);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && (kind == down || kind == move) {
+        splat(heat, point(float(integer(x)), float(integer(y))), 14, 65280);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        // 4 倍した中心と四方の値を 8 で割る。外周は常に 0。
+        stepTime = stepTime + dt;
+        repeat 4 {
+            if 0.016666 < stepTime {
+                stencil(next, heat, zero, 4, 8);
+                swap(next, heat);
+                stepTime = stepTime - 0.016667;
+            }
+        }
+        if 0.067 < stepTime { stepTime = 0.0; }
+    }
+}
+
+on draw() {
+    // 温度を 256 倍した整数で保持し、小数点以下を表示の直前まで残す。
+    combine(indices, heat, heat, 1, 0, 0, 256, 12288);
+    palette(indices, zero, fire, black, #000000);
+}

@@ -1,0 +1,85 @@
+rzui 2;
+
+state paused = false;
+state bars = grid(20, 1);
+state stroke = grid(7, 48);
+state current = 0;
+state last = 19;
+state elapsed = 0.0;
+state seed = 837;
+
+on setup() {
+    image(160, 112);
+    fps(25);
+    repeat 20 as i {
+        seed = nextSeed(seed);
+        put(bars, i, 7 + mod(seed, 40));
+    }
+    repeat 48 as i {
+        let j = i * 7;
+        put(stroke, j + 2, i);
+        put(stroke, j + 3, 47);
+        put(stroke, j + 5, 1);
+        put(stroke, j + 6, -1);
+    }
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        repeat 20 as i {
+            seed = nextSeed(seed);
+            put(bars, i, 7 + mod(seed, 40));
+        }
+        last = 19;
+        current = 0;
+        elapsed = 0.0;
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(25); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        elapsed = elapsed + dt;
+        if 0 < last && 0.039 < elapsed {
+            elapsed = elapsed - 0.04;
+            let left = get(bars, current);
+            let right = get(bars, current + 1);
+            if right < left {
+                put(bars, current, right);
+                put(bars, current + 1, left);
+            }
+            current = current + 1;
+            // 右端の要素は確定したので、次の周回では除く。
+            if current == last {
+                current = 0;
+                last = last - 1;
+            }
+        }
+    }
+}
+
+on draw() {
+    clear(#171c34);
+    repeat 20 as i {
+        let h = get(bars, i);
+        repeat 6 as dx {
+            let x = i * 8 + 1 + dx;
+            repeat 2 as part {
+                let y = 102 - h * part;
+                if last < i || last == 0 {
+                    stamp(stroke, x, y, 0, -h, #68ddc4);
+                } else {
+                    if i == current || i == current + 1 {
+                        stamp(stroke, x, y, 0, -h, #ffad6e);
+                    } else { stamp(stroke, x, y, 0, -h, #6880b8); }
+                }
+            }
+        }
+    }
+}

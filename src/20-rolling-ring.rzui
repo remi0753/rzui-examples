@@ -1,0 +1,40 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+// 半径 64 と 24。中心が一周する間に小円は逆向きに 40/24 回転する。
+fn center(a: Float) -> Point = point(80.0 + 40.0 * cos(a), 80.0 + 40.0 * sin(a));
+fn trace(a: Float) -> Point = point(80.0 + 40.0 * cos(a) + 24.0 * cos(a * 5.0 / 3.0), 80.0 + 40.0 * sin(a) - 24.0 * sin(a * 5.0 / 3.0));
+
+on setup() {
+    image(160, 160);
+    fps(20);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#182339);
+    circle(point(80.0, 80.0), 65.0, #54718a);
+    circle(point(80.0, 80.0), 63.5, #182339);
+    let c = center(t);
+    circle(c, 24.5, #a2e0cc);
+    circle(c, 23.0, #182339);
+    repeat 320 as i {
+        circle(trace(t - float(i) * 0.058905), 1.15, #f59a75);
+    }
+    circle(c, 2.0, #a2e0cc);
+    circle(trace(t), 4.0, #ffe59e);
+}

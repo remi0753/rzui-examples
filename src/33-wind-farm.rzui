@@ -1,0 +1,63 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (76 + y) * 65536 + (158 + y / 2) * 256 + 202);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    repeat 3 as i {
+        let x = float(22 + 68 * i);
+        let y = 76.0 - float(i) * 14.0;
+        let size = 16 + 7 * i;
+        repeat 56 as j {
+            circle(point(x + 1.0, y + float(j)), 1.8, #6594a7);
+            circle(point(x, y + float(j)), 1.4, #fffae9);
+        }
+        repeat 3 as blade {
+            let a = t * (1.5 - float(i) * 0.31) + float(blade) * 2.094395;
+            let u = cos(a);
+            let v = sin(a);
+            repeat 30 as j {
+                let f = float(j) / 30.0;
+                let d = float(size) * f;
+                let w = 2.1 - 1.2 * f;
+                circle(point(x + d * u, y + d * v), w, #fff6df);
+            }
+        }
+        circle(point(x, y), 3.0, #7693a0);
+        circle(point(x, y), 1.7, #ffeccc);
+    }
+    circle(point(158.0, 282.0), 200.0, #7ba263);
+    circle(point(18.0, 267.0), 177.0, #427c63);
+    repeat 86 as flower {
+        let x = mod(flower * 83, 192);
+        let y = mod(flower * 37, 15) + 105;
+        let lean = integer(2.0 * sin(t * 2.6 + float(x) * 0.08));
+        circle(point(float(x + lean), float(y)), 1.2, #f8dc73);
+    }
+}

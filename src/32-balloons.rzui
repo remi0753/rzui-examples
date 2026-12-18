@@ -1,0 +1,65 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (96 + y) * 65536 + (164 + y / 2) * 256 + 213);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    circle(point(46.0, 46.0), 22.0, #fff4cd);
+    repeat 5 as i {
+        let x = float(mod(i * 57 + integer(4.0 * t), 244) - 28);
+        let y = float(15 + mod(i * 23, 63));
+        circle(point(x, y), 8.0, #fff8e8);
+        circle(point(x + 10.0, y - 4.0), 12.0, #fff8e8);
+        circle(point(x + 21.0, y), 7.0, #fff8e8);
+    }
+    circle(point(160.0, 226.0), 149.0, #669896);
+    circle(point(28.0, 231.0), 148.0, #417877);
+    circle(point(125.0, 303.0), 200.0, #27546b);
+
+    repeat 4 as i {
+        let scale = 0.47 + float(i) * 0.17;
+        let x = float(mod(54 + 65 * i + integer(t * scale * 15.0), 234) - 20);
+        let y = 30.0 + float(mod(i * 19, 37)) + 8.0 * sin(float(i) + t * 0.63);
+        // 水平な断面ごとに縞の位置を変え、丸みを出す。
+        repeat 35 as j {
+            let a = float(j) * 0.087;
+            let w = 15.0 * sin(a);
+            let cy = y - scale * 18.0 * cos(a);
+            circle(point(x, cy), scale * w * 0.84, #e75d43);
+            repeat 2 as side {
+                let dx = float(2 * side - 1) * w * 0.76 * scale;
+                circle(point(x + dx, cy), scale * (1.1 + w * 0.175), #ffcb66);
+            }
+        }
+        repeat 2 as k {
+            repeat 9 as j { pixel(integer(x) + k * 4 - 2, integer(y + scale * 17.0) + j, #72483b); }
+        }
+        circle(point(x, y + scale * 18.0 + 8.0), scale * 4.0, #915338);
+    }
+}

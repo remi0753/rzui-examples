@@ -1,0 +1,26 @@
+rzui 2;
+
+state seed = 412;
+
+on setup() {
+    image(176, 112);
+}
+
+on draw() {
+    clear(#111630);
+    // 毎回同じ種に戻すと、再描画でも星が移動しない。
+    seed = 412;
+    repeat 135 as i {
+        seed = nextSeed(seed);
+        let x = mod(seed, 176);
+        let y = mod(seed / 176, 112);
+        pixel(x, y, #8598c5);
+        if mod(i, 12) == 0 {
+            repeat 5 as k {
+                pixel(x + k - 2, y, #ffe9bd);
+                pixel(x, y + k - 2, #ffe9bd);
+            }
+            pixel(x, y, #ffffff);
+        }
+    }
+}

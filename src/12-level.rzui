@@ -1,0 +1,23 @@
+rzui 2;
+
+state volume = 6;
+
+on key(code, modifiers, chars) {
+    if code == 123 { volume = max(0, volume - 1); }
+    if code == 124 { volume = min(10, volume + 1); }
+}
+
+on draw() {
+    text(1, 1, "VOLUME    ←  →", #c5d7ea);
+    repeat 10 as i {
+        repeat 5 as j {
+            if j * 2 < i + 1 {
+                if i < volume {
+                    text(1 + 2 * i, 7 - j, "■", #82e5c1);
+                } else {
+                    text(1 + 2 * i, 7 - j, "□", #596979);
+                }
+            }
+        }
+    }
+}

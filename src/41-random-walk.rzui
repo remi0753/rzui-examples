@@ -1,0 +1,67 @@
+rzui 2;
+
+state paused = false;
+state xs = grid(112, 1);
+state ys = grid(112, 1);
+state us = grid(112, 1);
+state vs = grid(112, 1);
+state seed = 983;
+state timeLeft = 0.0;
+
+on setup() {
+    image(152, 120);
+    fps(30);
+    ramp(xs, 0, 0, 76, 1);
+    ramp(ys, 0, 0, 60, 1);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        ramp(xs, 0, 0, clamp(integer(x), 4, 147), 1);
+        ramp(ys, 0, 0, clamp(integer(y), 4, 115), 1);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        timeLeft = timeLeft + dt;
+        if 0.033 < timeLeft {
+            timeLeft = timeLeft - 0.033;
+            if 0.033 < timeLeft { timeLeft = 0.0; }
+            // 1 歩の長さは 3 画素。全粒子の座標を最後にまとめて更新。
+            repeat 112 as i {
+                seed = nextSeed(seed);
+                let dir = mod(seed, 4);
+                if dir < 2 {
+                    put(us, i, 6 * dir - 3);
+                    put(vs, i, 0);
+                } else {
+                    put(us, i, 0);
+                    put(vs, i, 6 * dir - 15);
+                }
+            }
+            combine(xs, xs, us, 1, 1, 0, 1, 112);
+            combine(ys, ys, vs, 1, 1, 0, 1, 112);
+            reflect(xs, us, 4, 147, 112);
+            reflect(ys, vs, 4, 115, 112);
+        }
+    }
+}
+
+on draw() {
+    clear(#171e38);
+    repeat 112 as i {
+        let p = point(float(get(xs, i)), float(get(ys, i)));
+        if i < 56 { circle(p, 1.8, #6ad8cf); }
+        else { circle(p, 1.8, #ff9569); }
+    }
+    let marker = point(float(get(xs, 0)), float(get(ys, 0)));
+    circle(marker, 3.2, #ffe894);
+}

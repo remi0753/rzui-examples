@@ -1,0 +1,52 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state mode = 3;
+
+on setup() {
+    image(208, 112);
+    fps(30);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        mode = 1 + mod(mode, 6);
+        t = 0.0;
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#122134);
+    let scale = float(mode) * 3.141592 / 180.0;
+    let motion = cos(t * float(mode) * 1.47);
+    repeat 181 as i {
+        let x = float(i + 14);
+        let height = 37.0 * sin(float(i) * scale);
+        if mod(i, 3) == 0 {
+            pixel(i + 14, 56 - integer(height), #365469);
+            pixel(i + 14, 56 + integer(height), #365469);
+        }
+        circle(point(x, 56.0 - height * motion), 1.35, #71e8d1);
+    }
+    // 両端を含めて節は mode + 1 個ある。
+    repeat 7 as j {
+        if j < mode + 1 {
+            let x = 14.0 + 180.0 * float(j) / float(mode);
+            circle(point(x, 56.0), 3.1, #ffbf70);
+        }
+    }
+}

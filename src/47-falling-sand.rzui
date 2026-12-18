@@ -1,0 +1,77 @@
+rzui 2;
+
+state paused = false;
+state sand = grid(36, 26);
+state empty = grid(36, 26);
+state colors = grid(4, 1);
+state black = grid(1, 1);
+state column = 18;
+state tick = 0;
+state seed = 441;
+state elapsed = 0.0;
+
+on setup() {
+    image(36, 26);
+    fps(20);
+    put(colors, 0, 1056557);
+    put(colors, 1, 16762736);
+    put(colors, 2, 15764568);
+    put(colors, 3, 14835783);
+    put(sand, 18, 1);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        column = clamp(integer(x), 0, 35);
+        if 20 < integer(y) { ramp(sand, 0, 0, 0, 1); }
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        elapsed = elapsed + dt;
+        if 0.048 < elapsed {
+            elapsed = elapsed - 0.05;
+            if 0.05 < elapsed { elapsed = 0.0; }
+            repeat 25 as row {
+                repeat 36 as x {
+                    let i = (24 - row) * 36 + x;
+                    let grain = get(sand, i);
+                    if 0 < grain {
+                        let below = i + 36;
+                        if get(sand, below) == 0 {
+                            put(sand, below, grain);
+                            put(sand, i, 0);
+                        } else {
+                            // 真下に空きがなければ、左右の優先順をランダムに変える。
+                            seed = nextSeed(seed);
+                            let sign = mod(seed, 2) * 2 - 1;
+                            if -1 < x + sign && x + sign < 36 && get(sand, below + sign) == 0 {
+                                put(sand, below + sign, grain);
+                                put(sand, i, 0);
+                            } else {
+                                if -1 < x - sign && x - sign < 36 && get(sand, below - sign) == 0 {
+                                    put(sand, below - sign, grain);
+                                    put(sand, i, 0);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            tick = mod(tick + 1, 120);
+            if get(sand, column) == 0 { put(sand, column, 1 + tick / 40); }
+        }
+    }
+}
+
+on draw() {
+    palette(sand, empty, colors, black, #000000);
+}

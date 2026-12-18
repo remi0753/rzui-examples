@@ -1,0 +1,108 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(224, 144);
+state colors = grid(145, 1);
+state seed = 427;
+
+on setup() {
+    image(224, 144);
+    fps(20);
+    ramp(background, 0, 1, 0, 1);
+    repeat 144 as y {
+        if y < 49 {
+            put(colors, y, (122 + y * 2) * 65536 + (103 + y) * 256 + 153);
+        } else {
+            if y < 103 {
+                let d = y - 49;
+                put(colors, y, (24 + d) * 65536 + (92 + d * 2) * 256 + 145 + d);
+            } else {
+                let d = y - 103;
+                put(colors, y, (211 + d) * 65536 + (146 + d) * 256 + 106 + d);
+            }
+        }
+    }
+    // 岬のシルエットと水平線。
+    repeat 68 as i {
+        let x = 156 + i;
+        let h = integer(float(i) * 0.22 + 2.0 * sin(float(i) * 0.14));
+        repeat 20 as j {
+            if j < h { put(background, (48 - j) * 224 + x, 144); }
+        }
+    }
+    put(colors, 144, 7166074);
+    put(colors, 49, 16769461);
+
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    circle(point(74.0, 35.0), 13.0, #ffe3a2);
+    // 遠くの波ほど短い間隔で並べる。
+    repeat 5 as row {
+        let phase = t * 0.26 + float(row);
+        let u = (phase - float(integer(phase / 5.0)) * 5.0) / 5.0;
+        repeat 56 as i {
+            let x = float(i * 4);
+            let wiggle = sin(x * 0.088 + t * 1.7 + float(row) * 2.0);
+            let y = 51.0 + 42.0 * u * u + 2.2 * wiggle * u;
+            if 0.25 < cos(x * 0.15 - t * 1.3 + float(row)) {
+                repeat 4 as j { pixel(i * 4 + j, integer(y), #99d6d5); }
+            }
+        }
+    }
+    seed = 427;
+    repeat 50 as i {
+        seed = nextSeed(seed);
+        let y = mod(seed, 40);
+        let dx = mod(seed / 40, y + 12) - (y + 12) / 2;
+        let x = 74 + dx + integer(3.0 * sin(t * 2.1 + float(i)));
+        repeat 5 as j { pixel(x + j, 50 + y, #ffd5a2); }
+    }
+
+    // 打ち寄せる水の層、白い縁、薄い泡を順番に重ねる。
+    repeat 3 as layer {
+        repeat 76 as i {
+            let x = float(3 * i);
+            let y = 100.0 + 5.0 * sin(t * 1.65 + 0.025 * x) + 2.7 * cos(0.099 * x - t);
+            if layer == 0 { circle(point(x, y + 3.0), 12.0, #cb906c); }
+            if layer == 1 { circle(point(x, y + 1.0), 11.4, #fff1cf); }
+            if layer == 2 {
+                circle(point(x, y - 2.0), 12.0, #69c8c4);
+                let foam = y + 5.0 + 2.7 * cos(x * 0.42 + t * 2.0);
+                circle(point(x, foam), 0.85, #e7f5df);
+            }
+        }
+    }
+    repeat 46 as k {
+        let x = mod(k * 83, 224);
+        let y = 123 + mod(k * 17, 20);
+        pixel(x, y, #ffe2a9);
+        pixel(x + 1, y + 1, #cf8d6c);
+    }
+    // V 字を描く海鳥。
+    repeat 3 as bird {
+        let a = t * 3.4 + float(bird);
+        let x = 111.0 + 15.0 * float(bird) - 14.0 * sin(0.33 * t);
+        let y = 15.0 + 4.0 * cos(a * 0.3) + float(mod(bird, 2)) * 5.0;
+        repeat 13 as k {
+            let d = float(k - 6);
+            pixel(integer(x + d), integer(y + d * d * (0.07 * sin(a) - 0.025)), #412f54);
+        }
+    }
+}

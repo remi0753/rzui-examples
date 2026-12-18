@@ -1,0 +1,53 @@
+rzui 2;
+
+state paper = grid(160, 112);
+state empty = grid(160, 112);
+state inks = grid(4, 1);
+state zero = grid(1, 1);
+state pen = 1;
+state dragging = false;
+
+on setup() {
+    image(160, 112);
+    put(inks, 0, 1186104);
+    put(inks, 1, 6013640);
+    put(inks, 2, 16760163);
+    put(inks, 3, 16743042);
+    // 格子に左から順に見本の色を置く。
+    repeat 3 as i {
+        repeat 25 as x {
+            repeat 25 as y {
+                if (x - 12) * (x - 12) + (y - 12) * (y - 12) < 144 {
+                    put(paper, (y + 44) * 160 + 36 + i * 32 + x, i + 1);
+                }
+            }
+        }
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 { ramp(paper, 0, 0, 0, 1); }
+    if code == 124 { pen = mod(pen, 3) + 1; }
+}
+
+on resize(cols, rows, generation) {
+    dragging = false;
+}
+
+on pointer(kind, x, y, inside, id) {
+    if kind == up || kind == cancel { dragging = false; }
+    if kind == down { dragging = inside; }
+    if dragging && inside {
+        repeat 5 as i {
+            repeat 5 as j {
+                let px = clamp(integer(x) + i - 2, 0, 159);
+                let py = clamp(integer(y) + j - 2, 0, 111);
+                put(paper, py * 160 + px, pen);
+            }
+        }
+    }
+}
+
+on draw() {
+    palette(paper, empty, inks, zero, #000000);
+}

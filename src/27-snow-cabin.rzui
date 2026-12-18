@@ -1,0 +1,71 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+state seed = 109;
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (32 + y / 2) * 65536 + (42 + y / 2) * 256 + 75 + y / 2);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    circle(point(140.0, 247.0), 172.0, #95acc5);
+    circle(point(40.0, 281.0), 196.0, #d1e6f0);
+    repeat 7 as tree {
+        let x = float(12 + mod(tree * 31, 178));
+        let h = 28.0 + float(mod(tree * 23, 27));
+        repeat 13 as k {
+            let f = float(k) / 12.0;
+            circle(point(x, 85.0 - h + h * f), 2.1 + f * 8.0, #1d4454);
+        }
+    }
+    // 大きな雪片より後ろに小屋を置く。
+    repeat 42 as x {
+        let roof = 46 + max(x - 21, 21 - x);
+        repeat 46 as y {
+            if !(46 + y < roof) { pixel(72 + x, 46 + y, #8e4952); }
+        }
+        repeat 6 as y { pixel(72 + x, roof + y, #512d45); }
+        repeat 4 as y { pixel(72 + x, roof + y - 3, #fff8ec); }
+    }
+    repeat 2 as side {
+        let x = 79 + side * 20;
+        repeat 10 as i {
+            repeat 10 as j {
+                if !(j == 4 || i == 4) { pixel(x + i, 71 + j, #ffce70); }
+            }
+        }
+    }
+    circle(point(127.0, 246.0), 155.0, #edf5f5);
+    seed = 109;
+    repeat 95 as i {
+        seed = nextSeed(seed);
+        let speed = 13.0 + float(mod(seed, 20));
+        let y = mod(seed / 20 + integer(t * speed), 124) - 2;
+        let x = float(mod(seed / 391, 192)) + 6.0 * sin(t + float(i));
+        if speed < 25.0 { pixel(integer(x), y, #c2dae7); }
+        else { circle(point(x, float(y)), 1.4, #fffaf0); }
+    }
+}

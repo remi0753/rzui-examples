@@ -1,0 +1,20 @@
+rzui 2;
+
+on setup() {
+    image(96, 96);
+}
+
+on draw() {
+    clear(#213b45);
+    // 先に串を描くと、団子の裏に隠れる。
+    repeat 73 as i {
+        pixel(47, 16 + i, #d2a47b);
+        pixel(48, 16 + i, #ffdfa6);
+    }
+    circle(point(48.0, 61.0), 12.0, #91c688);
+    circle(point(48.0, 40.0), 12.0, #fff5dd);
+    circle(point(48.0, 19.0), 12.0, #ff9aa8);
+    repeat 3 as i {
+        circle(point(43.0, 14.0 + float(i) * 21.0), 2.5, #fffaf2);
+    }
+}

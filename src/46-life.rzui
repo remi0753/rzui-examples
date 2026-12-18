@@ -1,0 +1,73 @@
+rzui 2;
+
+state paused = false;
+state cells = grid(26, 20);
+state next = grid(26, 20);
+state elapsed = 0.0;
+
+on setup() {
+    image(144, 108);
+    fps(9);
+    // 外周 1 マスは常に空。左上にグライダー、右下にブリンカー。
+    put(cells, 2 * 26 + 4, 1);
+    put(cells, 3 * 26 + 5, 1);
+    repeat 3 as i {
+        put(cells, 4 * 26 + 3 + i, 1);
+        put(cells, 10 * 26 + 17 + i, 1);
+    }
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        let col = clamp(integer(x) / 6 + 1, 1, 24);
+        let row = clamp(integer(y) / 6 + 1, 1, 18);
+        let p = row * 26 + col;
+        put(cells, p, 1 - get(cells, p));
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(9); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        elapsed = elapsed + dt;
+        if 0.108 < elapsed {
+            elapsed = elapsed - 0.111111;
+            if 0.12 < elapsed { elapsed = 0.0; }
+            repeat 18 as y {
+                repeat 24 as x {
+                    let i = (y + 1) * 26 + x + 1;
+                    let above = get(cells, i - 27) + get(cells, i - 26) + get(cells, i - 25);
+                    let sides = get(cells, i - 1) + get(cells, i + 1);
+                    let below = get(cells, i + 25) + get(cells, i + 26) + get(cells, i + 27);
+                    let count = above + sides + below;
+                    if count == 3 || (count == 2 && get(cells, i) == 1) {
+                        put(next, i, 1);
+                    } else {
+                        put(next, i, 0);
+                    }
+                }
+            }
+            swap(cells, next);
+        }
+    }
+}
+
+on draw() {
+    clear(#10242d);
+    repeat 18 as y {
+        repeat 24 as x {
+            let p = (y + 1) * 26 + x + 1;
+            if get(cells, p) == 1 {
+                circle(point(float(6 * x + 3), float(6 * y + 3)), 2.5, #a5f3ae);
+            } else {
+                pixel(6 * x + 3, 6 * y + 3, #35515b);
+            }
+        }
+    }
+}

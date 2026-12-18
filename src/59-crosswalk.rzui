@@ -1,0 +1,76 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(192, 120);
+    fps(24);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#314357);
+    repeat 192 as x {
+        pixel(x, 29, #acc4cd);
+        pixel(x, 90, #acc4cd);
+        if mod(x, 18) < 9 { pixel(x, 60, #d99c5a); }
+    }
+    repeat 6 as lane {
+        repeat 26 as i {
+            repeat 5 as j { pixel(109 + i, 33 + lane * 10 + j, #d2ddd5); }
+        }
+    }
+    repeat 24 as y { pixel(97, 63 + y, #ede7d7); }
+    // 0〜3 秒は進む。3〜8 秒で停止。8 秒から再発進。
+    let clock = t - 13.0 * float(integer(t / 13.0));
+    let red = !(clock < 3.0) && clock < 8.0;
+    repeat 3 as i {
+        circle(point(64.0 + float(i * 13), 15.0), 9.0, #102031);
+    }
+    if red {
+        circle(point(90.0, 15.0), 5.0, #ff6359);
+    } else {
+        if 2.0 < clock && clock < 3.0 { circle(point(77.0, 15.0), 5.0, #f8bf59); }
+        else { circle(point(64.0, 15.0), 5.0, #68dca2); }
+    }
+    // 発進と停止で滑らかに速度を変える。
+    let before = float(max(0, integer((3.0 - clock) * 1000.0))) / 1000.0;
+    let after = float(max(0, integer((clock - 8.0) * 1000.0))) / 1000.0;
+    let x = 73.0 - 12.0 * before * before + 7.0 * after * after;
+    repeat 2 as axle {
+        let cx = x + float(axle * 20 - 10);
+        circle(point(cx, 66.0), 3.8, #11192c);
+        circle(point(cx, 82.0), 3.8, #11192c);
+    }
+    repeat 25 as i {
+        circle(point(x + float(i - 12), 74.0), 8.0, #ff9161);
+    }
+    repeat 10 as i {
+        pixel(integer(x) + 8, 69 + i, #233646);
+        pixel(integer(x) - 9, 69 + i, #233646);
+    }
+    circle(point(x + 17.0, 71.0), 1.7, #fff4bf);
+    circle(point(x + 17.0, 77.0), 1.7, #fff4bf);
+    // 交互に逆方向へ渡るので、周期の境目で位置が飛ばない。
+    let reverse = mod(integer(t / 13.0), 2);
+    let step = clamp(integer((clock - 3.5) * 24.0), 0, 93);
+    let y = float(13 + reverse * 93 + (1 - reverse * 2) * step);
+    let stride = 2.2 * sin(y * 0.6);
+    circle(point(118.0, y + stride), 2.3, #ffce69);
+    circle(point(126.0, y - stride), 2.3, #ffce69);
+    circle(point(122.0, y), 4.7, #1d3148);
+    circle(point(122.0, y), 2.6, #ffdea4);
+}

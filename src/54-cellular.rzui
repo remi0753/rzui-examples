@@ -1,0 +1,61 @@
+rzui 2;
+
+state paused = false;
+state field = grid(129, 65);
+state zero = grid(129, 65);
+state colors = grid(3, 1);
+state black = grid(1, 1);
+state row = 1;
+state rule30 = false;
+
+on setup() {
+    image(129, 65);
+    fps(12);
+    put(colors, 0, 1251628);
+    put(colors, 1, 6489570);
+    put(colors, 2, 16747888);
+    put(field, 64, 1);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        rule30 = !rule30;
+        row = 1;
+        ramp(field, 0, 0, 0, 1);
+        if rule30 { put(field, 64, 2); }
+        else { put(field, 64, 1); }
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(12); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        if row < 65 {
+            let base = (row - 1) * 129;
+            repeat 129 as x {
+                let p = base + x;
+                let l = 0 < x && 0 < get(field, p - 1);
+                let c = 0 < get(field, p);
+                let r = x < 128 && 0 < get(field, p + 1);
+                if rule30 {
+                    // Rule 30 は「左 XOR (中央 OR 右)」。
+                    if !(l == (c || r)) { put(field, p + 129, 2); }
+                } else {
+                    // Rule 90 は左右が異なるときだけ点灯。
+                    if !(l == r) { put(field, p + 129, 1); }
+                }
+            }
+            row = row + 1;
+        }
+    }
+}
+
+on draw() {
+    palette(field, zero, colors, black, #000000);
+}

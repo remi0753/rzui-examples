@@ -1,0 +1,68 @@
+rzui 2;
+
+state paused = false;
+state x = 0.0;
+state y = 0.0;
+state seed = 33;
+state leaves = grid(144, 192);
+state empty = grid(144, 192);
+state greens = grid(4, 1);
+state black = grid(1, 1);
+
+on setup() {
+    image(144, 192);
+    fps(24);
+    put(greens, 0, 661286);
+    put(greens, 1, 2054503);
+    put(greens, 2, 6747539);
+    put(greens, 3, 13035383);
+    put(leaves, 184 * 144 + 68, 2);
+}
+
+on pointer(kind, px, py, inside, id) {
+    if inside && kind == down { ramp(leaves, 0, 0, 0, 1); }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        repeat 180 {
+            seed = nextSeed(seed);
+            let chance = mod(seed, 100);
+            let oldX = x;
+            if chance < 1 {
+                // 茎。
+                x = 0.0;
+                y = 0.16 * y;
+            } else {
+                if chance < 86 {
+                    // 先端へ向かう小さな回転と縮小。
+                    x = 0.85 * oldX + 0.04 * y;
+                    y = -0.04 * oldX + 0.85 * y + 1.6;
+                } else {
+                    if chance < 93 {
+                        x = 0.2 * oldX - 0.26 * y;
+                        y = 0.23 * oldX + 0.22 * y + 1.6;
+                    } else {
+                        x = -0.15 * oldX + 0.28 * y;
+                        y = 0.26 * oldX + 0.24 * y + 0.44;
+                    }
+                }
+            }
+            let px = clamp(68 + integer(21.0 * x), 0, 143);
+            let py = clamp(184 - integer(17.8 * y), 0, 191);
+            let i = py * 144 + px;
+            put(leaves, i, min(3, get(leaves, i) + 1));
+        }
+    }
+}
+
+on draw() {
+    palette(leaves, empty, greens, black, #000000);
+}

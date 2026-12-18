@@ -1,0 +1,43 @@
+rzui 2;
+
+state t = 0.0;
+state bpm = 80;
+
+on setup() {
+    image(144, 132);
+    fps(30);
+}
+
+on key(code, modifiers, chars) {
+    if code == 123 { bpm = max(40, bpm - 10); }
+    if code == 124 { bpm = min(180, bpm + 10); }
+}
+
+on update(dt) {
+    // 左端から右端までの半周期を 1 拍とする。
+    t = t + dt * float(bpm) * 3.141593 / 60.0;
+}
+
+on draw() {
+    clear(#1e2132);
+    repeat 95 as y {
+        let span = 20 + y / 4;
+        pixel(72 - span, 16 + y, #ffad72);
+        pixel(72 + span, 16 + y, #ffad72);
+    }
+    repeat 89 as x { pixel(28 + x, 111, #ffad72); }
+    repeat 15 as i {
+        let a = float(i - 7) * 0.09;
+        circle(point(72.0 + 86.0 * sin(a), 94.0 - 86.0 * cos(a)), 1.5, #ecb687);
+        if i * 10 + 40 == bpm {
+            circle(point(72.0 + 86.0 * sin(a), 94.0 - 86.0 * cos(a)), 3.0, #65efdf);
+        }
+    }
+    let angle = 0.62 * cos(t);
+    repeat 84 as k {
+        circle(point(72.0 + float(k) * sin(angle), 94.0 - float(k) * cos(angle)), 1.0, #e7eee5);
+    }
+    let length = 73.0 - float(bpm - 40) * 0.28;
+    circle(point(72.0 + length * sin(angle), 94.0 - length * cos(angle)), 6.0, #78e7d2);
+    circle(point(72.0, 94.0), 6.0, #fa9866);
+}

@@ -1,0 +1,65 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (16 + y / 12) * 65536 + (65 + y / 3) * 256 + 84 + y / 3);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    repeat 8 as i {
+        let a = t * (0.38 + 0.05 * float(mod(i, 3))) + 2.39 * float(i);
+        let r = float(46 + mod(i * 23, 37));
+        let x = 96.0 + r * cos(a);
+        let y = 60.0 + r * 0.6 * sin(a);
+        let u = -sin(a);
+        let v = 0.6 * cos(a);
+        // 頭から離れるほど尾の左右の振れ幅を大きくする。
+        repeat 18 as j {
+            let d = float(17 - j);
+            let wave = d * d * 0.021 * sin(a * 13.0 - d * 0.3);
+            let px = x - d * u - wave * v;
+            let py = y - d * v + wave * u;
+            let size = 1.2 + 3.2 * sin(0.4 + float(j) * 0.14);
+            let p = point(px, py);
+            if j < 4 {
+                circle(point(px + 2.0 * v, py - 2.0 * u), 1.7, #ef7b48);
+                circle(point(px - 2.0 * v, py + 2.0 * u), 1.7, #ef7b48);
+            }
+            circle(p, size, #fff1cd);
+            if mod(j + i, 9) < 4 { circle(p, size * 0.96, #e95631); }
+        }
+        circle(point(x + 1.7 * v, y - 1.7 * u), 0.95, #222034);
+        circle(point(x - 1.7 * v, y + 1.7 * u), 0.95, #222034);
+    }
+    repeat 4 as i {
+        let x = float(mod(i * 53, 192));
+        let y = float(2 + mod(i * 101, 116));
+        circle(point(x, y), 15.0, #236254);
+        circle(point(x, y - 3.0), 14.0, #70a460);
+        repeat 12 as k { pixel(integer(x) + k, integer(y) - 3 - k / 2, #32624e); }
+    }
+}

@@ -1,0 +1,52 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(216, 132);
+    fps(30);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        if 11.0 < t { t = t - 11.0; }
+    }
+}
+
+on draw() {
+    clear(#0c1c32);
+    // 音源は毎秒 24 画素、波面は毎秒 36 画素で右と左に進む。
+    let x = -24.0 + 24.0 * t;
+    let delay = t - float(integer(t * 1.6)) / 1.6;
+    repeat 10 as wave {
+        let age = delay + float(wave) * 0.625;
+        let origin = x - 24.0 * age;
+        let radius = 36.0 * age;
+        let c = 182 - wave * 16;
+        let ink = rgb(23 * 65536 + (39 + c) * 256 + 67 + c);
+        repeat 100 as i {
+            let a = 6.283185 * float(i) / 100.0;
+            let px = origin + radius * cos(a);
+            let py = 66.0 + radius * sin(a);
+            if 0.0 < px && px < 216.0 && 0.0 < py && py < 132.0 {
+                circle(point(px, py), 0.95, ink);
+            }
+        }
+        pixel(integer(origin), 66, #ffbc83);
+    }
+    circle(point(x, 66.0), 5.0, #ff744d);
+    circle(point(x, 66.0), 2.0, #fffac9);
+    repeat 2 as end {
+        let sx = 12.0 + 192.0 * float(end);
+        circle(point(sx, 66.0), 3.0, #ffd981);
+    }
+}

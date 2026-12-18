@@ -1,0 +1,66 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+state curtain = grid(7, 44);
+
+on setup() {
+    image(192, 120);
+    fps(20);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (8 + y / 6) * 65536 + (12 + y / 5) * 256 + 34 + y / 2);
+    }
+    freeze(background, colors);
+    // 線の先端ほど暗くする。長さだけをフレームごとに変える。
+    repeat 44 as i {
+        let base = i * 7;
+        let c = 43 - i;
+        put(curtain, base + 2, i);
+        put(curtain, base + 3, 43);
+        put(curtain, base + 5, 1);
+        put(curtain, base + 6, (13 + c) * 65536 + (25 + 4 * c) * 256 + 55 + 2 * c);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    repeat 192 as x {
+        let a = float(x) * 0.043;
+        let ripple = cos(1.7 * a - t);
+        let base = 51.0 + 11.0 * sin(a + t * 0.54) + 8.0 * ripple;
+        let length = 30.0 + 7.0 * sin(2.3 * a + t) + 5.0 * cos(5.0 * a + t);
+        stamp(curtain, x, integer(base), 0, -integer(length), #7cdd99);
+        pixel(x, integer(base) + 1, #7fe9ad);
+        if mod(x, 3) == 0 {
+            pixel(x, integer(base) + 3, #bc85c5);
+        }
+    }
+    repeat 70 as i { pixel(mod(59 * i, 192), mod(i * 41, 78), #d4f2e1); }
+    repeat 64 as i {
+        let x = 3.0 * float(i);
+        let y = 93.0 + 8.0 * sin(x * 0.083) + 6.0 * sin(x * 0.12);
+        circle(point(x, y + 13.0), 19.0, #6b87a4);
+    }
+    repeat 64 as i {
+        let x = 3.0 * float(i);
+        let y = 93.0 + 8.0 * sin(x * 0.083) + 6.0 * sin(x * 0.12);
+        circle(point(x, y + 18.0), 20.0, #274566);
+    }
+    circle(point(83.0, 305.0), 210.0, #111e37);
+}

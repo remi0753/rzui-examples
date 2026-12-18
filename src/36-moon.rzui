@@ -1,0 +1,57 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state brush = grid(7, 64);
+
+on setup() {
+    image(152, 128);
+    fps(30);
+    // 半月より明るいときは、水平な線を左右に分けて描く。
+    repeat 64 as i {
+        put(brush, i * 7 + 2, i);
+        put(brush, i * 7 + 3, 63);
+        put(brush, i * 7 + 5, 1);
+        put(brush, i * 7 + 6, -1);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#11162f);
+    repeat 64 as i {
+        pixel(mod(i * 47, 152), mod(i * i * 11 + i, 128), #6d769b);
+    }
+    circle(point(76.0, 64.0), 49.0, #222b4d);
+    circle(point(76.0, 64.0), 46.0, #394265);
+    let a = t * 0.59 + 0.67;
+    // 各行の半幅は球の輪郭から求める。境界の位置は半幅に cos(a) を掛けた値。
+    repeat 144 as row {
+        let lat = float(row) * 3.141592 / 143.0;
+        let y = 64 - integer(46.0 * cos(lat));
+        let r = integer(46.0 * sin(lat));
+        let lit = integer(float(r) * (1.0 - cos(a)));
+        let first = lit / 2;
+        if 0 < lit {
+            if 0.0 < sin(a) {
+                stamp(brush, 76 + r, y, -first, 0, #ffe3a3);
+                stamp(brush, 76 + r - first, y, first - lit, 0, #ffe3a3);
+            } else {
+                stamp(brush, 76 - r, y, first, 0, #ffe3a3);
+                stamp(brush, 76 - r + first, y, lit - first, 0, #ffe3a3);
+            }
+        }
+    }
+}

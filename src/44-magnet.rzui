@@ -1,0 +1,65 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(192, 144);
+    fps(24);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#101c33);
+    // 極は (55, 72) と (137, 72)。張り出しの異なる弧を上下対称に重ねる。
+    repeat 2 as half {
+        let sign = float(2 * half - 1);
+        repeat 5 as path {
+            let h = 18.0 + 11.0 * float(path);
+            let bulge = 8.0 + float(path) * 15.0;
+            repeat 73 as i {
+                let f = float(i) / 72.0;
+                let a = 3.141592 * f;
+                let x = 55.0 + 82.0 * f - bulge * sin(2.0 * a) * 0.77;
+                let y = 72.0 - sign * h * sin(a);
+                pixel(integer(x), integer(y), #3f7089);
+            }
+            repeat 4 as j {
+                let time = t * 0.29 + 0.25 * float(j) + float(path) * 0.031;
+                let f = time - float(integer(time));
+                let a = 3.141592 * f;
+                let x = 55.0 + 82.0 * f - bulge * sin(2.0 * a) * 0.77;
+                circle(point(x, 72.0 - sign * h * sin(a)), 1.7, #98eee0);
+            }
+        }
+    }
+    repeat 41 as k {
+        let off = float(k);
+        circle(point(60.0 + off, 72.0), 9.0, #ed745e);
+        circle(point(96.0 + off, 72.0), 9.0, #428ed2);
+    }
+    repeat 7 as i {
+        pixel(61, 69 + i, #ffffff);
+        pixel(67, 69 + i, #ffffff);
+        pixel(61 + i, 69 + i, #ffffff);
+        pixel(125 + i, 69, #ffffff);
+        pixel(125 + i, 72, #ffffff);
+        pixel(125 + i, 75, #ffffff);
+    }
+    repeat 3 as i {
+        pixel(125, 69 + i, #ffffff);
+        pixel(131, 72 + i, #ffffff);
+    }
+}

@@ -1,0 +1,35 @@
+rzui 2;
+
+state px = 66.0;
+state py = 78.0;
+
+on setup() {
+    image(160, 112);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        px = x;
+        py = y;
+    }
+}
+
+on draw() {
+    clear(#c3d6bd);
+    repeat 10 as col {
+        repeat 112 as y { pixel(col * 16 + 7, y, #eef0d6); }
+    }
+    repeat 7 as row {
+        repeat 160 as x { pixel(x, row * 16 + 7, #eef0d6); }
+    }
+    repeat 112 as i {
+        let y = float(i);
+        circle(point(98.0 + 18.0 * sin(y * 0.06), y), 6.0, #5daabb);
+    }
+    // ピンの先端が押した場所を指す。
+    repeat 12 as k {
+        circle(point(px, py - float(k)), float(k) * 0.57, #d44945);
+    }
+    circle(point(px, py - 12.0), 7.0, #d44945);
+    circle(point(px, py - 12.0), 3.0, #fff4dc);
+}

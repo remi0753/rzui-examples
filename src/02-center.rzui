@@ -1,0 +1,14 @@
+rzui 2;
+
+state left = 0;
+state top = 0;
+
+on resize(cols, rows, generation) {
+    // ASCII 文字 9 個分の幅を引く。狭い画面では左端に寄せる。
+    left = max(0, (cols - 9) / 2);
+    top = rows / 2;
+}
+
+on draw() {
+    text(left, top, "[ RZUI! ]", #ffbf69);
+}

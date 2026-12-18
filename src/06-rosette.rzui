@@ -1,0 +1,20 @@
+rzui 2;
+
+fn radius(a: Float) -> Float = 37.0 + 19.0 * cos(7.0 * a);
+fn petal(a: Float) -> Point = point(64.0 + radius(a) * cos(a), 64.0 + radius(a) * sin(a));
+
+on setup() {
+    image(128, 128);
+}
+
+on draw() {
+    clear(#2b1c40);
+    repeat 288 as i {
+        let a = float(i) * 6.283185 / 288.0;
+        let p = petal(a);
+        circle(p, 1.7, #ff928d);
+        pixel(integer(12.8 + 0.8 * p[0]), integer(12.8 + 0.8 * p[1]), #e66a92);
+    }
+    circle(point(64.0, 64.0), 10.0, #ffc264);
+    circle(point(64.0, 64.0), 6.0, #ffe9a0);
+}

@@ -1,0 +1,41 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(216, 144);
+    fps(30);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#151d31);
+    repeat 216 as x {
+        // 同じ瞬間の変位を上から順に比較する。
+        let phase = float(x) * 0.18 - t * 4.0;
+        let a = 13.0 * sin(phase);
+        let b = 13.0 * sin(phase * 1.29);
+        if mod(x, 4) == 0 {
+            pixel(x, 23, #47546c);
+            pixel(x, 61, #47546c);
+            pixel(x, 109, #47546c);
+        }
+        let u = float(x);
+        circle(point(u, 23.0 - a), 1.15, #89e0d1);
+        circle(point(u, 61.0 - b), 1.15, #ff9677);
+        circle(point(u, 109.0 - a - b), 1.6, #ffdc86);
+    }
+}

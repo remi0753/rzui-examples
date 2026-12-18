@@ -1,0 +1,47 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(216, 120);
+    fps(30);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#10162c);
+    repeat 33 as i {
+        let x = 12.0 + float(i) * 6.0;
+        let a = 0.406 * float(i) - t * 1.1;
+        let y = 38.0 * sin(a);
+        let depth = cos(a);
+        // らせんを結ぶ横棒。
+        repeat 13 as k {
+            let p = point(x, 60.0 + y * float(k - 6) / 6.0);
+            if mod(i, 2) == 0 { circle(p, 1.05, #826798); }
+            else { circle(p, 1.05, #496b96); }
+        }
+        let blue = point(x, 60.0 + y);
+        let red = point(x, 60.0 - y);
+        if depth < 0.0 {
+            circle(blue, 3.7 + depth, #287f91);
+            circle(red, 3.7 - depth, #ff976f);
+        } else {
+            circle(red, 3.7 - depth, #903c65);
+            circle(blue, 3.7 + depth, #64e3d1);
+        }
+    }
+}

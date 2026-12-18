@@ -1,0 +1,34 @@
+rzui 2;
+
+state lit = true;
+
+on setup() {
+    image(120, 120);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 { lit = !lit; }
+}
+
+on draw() {
+    clear(#121832);
+    if lit {
+        circle(point(60.0, 64.0), 52.0, #392036);
+        circle(point(60.0, 64.0), 40.0, #63303e);
+    }
+    repeat 120 as i { pixel(60, i, #ce9668); }
+    circle(point(60.0, 64.0), 30.0, #892e44);
+    if lit { circle(point(60.0, 64.0), 28.0, #ffb452); }
+    repeat 7 as i {
+        let dy = float(i - 3) * 7.0;
+        repeat 59 as j {
+            let dx = float(j - 29);
+            if dx * dx + dy * dy < 810.0 { pixel(31 + j, 43 + i * 7, #d24d36); }
+        }
+    }
+    repeat 2 as end {
+        repeat 30 as x {
+            repeat 6 as y { pixel(45 + x, 31 + 60 * end + y, #121621); }
+        }
+    }
+}

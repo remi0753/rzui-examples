@@ -1,0 +1,48 @@
+rzui 2;
+
+state mask = grid(1, 9);
+state divisor = 1;
+state tile = grid(7, 64);
+
+on setup() {
+    image(96, 96);
+    // 8 × 8 の正方形を一つのスタンプにする。
+    repeat 64 as i {
+        let base = i * 7;
+        put(tile, base, mod(i, 8));
+        put(tile, base + 1, i / 8);
+        put(tile, base + 3, 1);
+        put(tile, base + 5, 1);
+        put(tile, base + 6, -1);
+    }
+    // 1 行を 9 ビットで表す。例えば 257 は 100000001。
+    put(mask, 0, 257);
+    put(mask, 1, 387);
+    put(mask, 2, 455);
+    put(mask, 3, 511);
+    put(mask, 4, 511);
+    put(mask, 5, 511);
+    put(mask, 6, 511);
+    put(mask, 7, 254);
+    put(mask, 8, 124);
+}
+
+on draw() {
+    clear(#17283e);
+    repeat 9 as y {
+        divisor = 1;
+        repeat 9 as x {
+            if mod(get(mask, y) / divisor, 2) == 1 {
+                stamp(tile, 12 + x * 8, 12 + y * 8, 0, 0, #ffbb66);
+            }
+            divisor = divisor * 2;
+        }
+    }
+    repeat 2 as i {
+        let x = 31 + i * 32;
+        circle(point(float(x), 48.0), 4.0, #2e2335);
+        pixel(x - 1, 46, #ffffff);
+        circle(point(42.0 + 11.0 * float(i), 61.0), 7.0, #fff1d4);
+    }
+    circle(point(47.5, 56.0), 3.0, #c54b62);
+}

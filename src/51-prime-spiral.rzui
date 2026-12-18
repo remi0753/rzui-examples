@@ -1,0 +1,78 @@
+rzui 2;
+
+state paused = false;
+state dots = grid(61, 61);
+state empty = grid(61, 61);
+state colors = grid(3, 1);
+state black = grid(1, 1);
+state x = 30;
+state y = 30;
+state dx = 1;
+state dy = 0;
+state length = 1;
+state left = 1;
+state n = 1;
+state prime = true;
+
+on setup() {
+    image(61, 61);
+    fps(15);
+    put(colors, 0, 1056031);
+    put(colors, 1, 2042690);
+    put(colors, 2, 16765057);
+    put(dots, 1860, 1);
+}
+
+on pointer(kind, px, py, inside, id) {
+    if inside && kind == down {
+        x = 30;
+        y = 30;
+        dx = 1;
+        dy = 0;
+        length = 1;
+        left = 1;
+        n = 1;
+        ramp(dots, 0, 0, 0, 1);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(15); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        repeat 24 {
+            if n < 3722 {
+                // 61 × 61 までなので、61 以下の約数を探せば十分。
+                prime = 1 < n;
+                repeat 60 as k {
+                    let d = k + 2;
+                    if prime && !(n < d * d) && mod(n, d) == 0 { prime = false; }
+                }
+                let pos = 61 * y + x;
+                if prime { put(dots, pos, 2); }
+                else { put(dots, pos, 1); }
+                x = x + dx;
+                y = y + dy;
+                n = n + 1;
+                left = left - 1;
+                if left == 0 {
+                    // 90 度曲がる。2 辺進むごとに長さを 1 増やす。
+                    let oldX = dx;
+                    dx = dy;
+                    dy = -oldX;
+                    if dy == 0 { length = length + 1; }
+                    left = length;
+                }
+            }
+        }
+    }
+}
+
+on draw() {
+    palette(dots, empty, colors, black, #000000);
+}

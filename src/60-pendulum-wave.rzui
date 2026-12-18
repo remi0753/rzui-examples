@@ -1,0 +1,48 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(216, 180);
+    fps(24);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        t = t - 20.0 * float(integer(t / 20.0));
+    }
+}
+
+on draw() {
+    clear(#10182d);
+    // 斜め上から見た模式図。20 秒間の往復回数を 10 回から 25 回まで増やす。
+    // 長さは周期の二乗に比例させ、奥の振り子から描く。
+    repeat 16 as i {
+        let anchor = 19.0 + 11.0 * float(i);
+        let cycles = float(i + 10);
+        let angle = 0.73 * cos(6.283185 * cycles * t / 20.0);
+        let length = 11000.0 / (cycles * cycles);
+        let dx = 0.22 * length * sin(angle);
+        let dy = length * cos(angle);
+        let top = 13.0 + 3.1 * float(i);
+        let shade = 95 + i * 9;
+        let color = rgb((238 - i * 8) * 65536 + shade * 256 + 100 + i * 9);
+        repeat 46 as j {
+            let f = float(j) / 45.0;
+            circle(point(anchor + f * dx, top + f * dy), 0.84, #54708b);
+        }
+        circle(point(anchor, top), 2.0, #d4d0c4);
+        circle(point(anchor + dx, top + dy), 5.6, #0b1021);
+        circle(point(anchor + dx, top + dy), 4.8, color);
+        circle(point(anchor + dx - 1.4, top + dy - 1.5), 1.4, #ffe9c1);
+    }
+}

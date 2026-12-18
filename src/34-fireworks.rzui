@@ -1,0 +1,73 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (8 + y / 6) * 65536 + (11 + y / 10) * 256 + 35 + y / 4);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    repeat 3 as burst {
+        let clock = t + float(burst) * 1.03;
+        let turn = integer(clock / 3.1);
+        let age = clock - 3.1 * float(turn);
+        let x = float(31 + mod(burst * 57 + turn * 37, 135));
+        let y = float(31 + mod(burst * 29 + turn * 11, 24));
+        if age < 0.95 {
+            let remaining = 1.0 - age / 0.95;
+            let height = y + (100.0 - y) * remaining * remaining;
+            circle(point(x, height), 1.5, #fff4d8);
+            repeat 10 as i { pixel(integer(x), integer(height) + i, #f88e61); }
+        } else {
+            let u = age - 0.95;
+            // 各花火の外側ほど初速が大きい。下向きの変位は時間の二乗に比例。
+            repeat 42 as k {
+                let a = float(k) * 2.39996;
+                let speed = 15.0 + float(mod(17 * k, 24));
+                repeat 3 as tail {
+                    let v = u - 0.056 * float(tail);
+                    if 0.0 < v && v < 1.75 {
+                        let d = speed * v / (1.0 + v * 0.51);
+                        let p = point(x + d * cos(a), y + d * sin(a) + 10.0 * v * v);
+                        let size = (1.67 - 0.52 * v) / (1.0 + 0.41 * float(tail));
+                        if burst == 0 { circle(p, size, #ff987b); }
+                        if burst == 1 { circle(p, size, #7fe1eb); }
+                        if burst == 2 { circle(p, size, #ffda82); }
+                    }
+                }
+            }
+        }
+    }
+    repeat 192 as i {
+        pixel(i, 101, #100f23);
+        if mod(i, 9) == 0 { pixel(i, 100, #ffc185); }
+    }
+    repeat 64 as i {
+        let x = mod(i * 73, 192) + integer(3.0 * sin(float(i) + t * 2.2));
+        let y = 105 + mod(i * 11, 15);
+        repeat 4 as k { pixel(x + k, y, #926184); }
+    }
+}

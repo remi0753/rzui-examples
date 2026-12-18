@@ -1,0 +1,45 @@
+rzui 2;
+
+state elapsed = 0.0;
+state running = true;
+
+on setup() {
+    image(128, 128);
+    fps(15);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        if !(elapsed < 60.0) { elapsed = 0.0; }
+        running = !running;
+        if running { fps(15); } else { fps(0); }
+    }
+    if code == 123 { elapsed = 0.0; }
+}
+
+on update(dt) {
+    if running {
+        elapsed = elapsed + dt;
+        if !(elapsed < 60.0) {
+            elapsed = 60.0;
+            running = false;
+            fps(0);
+        }
+    }
+}
+
+on draw() {
+    clear(#161d33);
+    repeat 60 as i {
+        let a = float(i) * 0.10472;
+        let p = point(64.0 + 51.0 * sin(a), 64.0 - 51.0 * cos(a));
+        if i < integer(elapsed) { circle(p, 1.7, #3e4862); }
+        else { circle(p, 1.7, #6ed8cf); }
+    }
+    let angle = elapsed * 0.10472;
+    repeat 42 as j {
+        circle(point(64.0 + float(j) * sin(angle), 64.0 - float(j) * cos(angle)), 1.2, #ffae77);
+    }
+    circle(point(64.0, 64.0), 4.0, #fff0d1);
+    if elapsed == 60.0 { circle(point(64.0, 64.0), 31.0, #ffae77); }
+}

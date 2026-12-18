@@ -1,0 +1,48 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(168, 168);
+    fps(20);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    clear(#132a32);
+    let center = point(84.0, 84.0);
+    circle(center, 79.0, #1e4a43);
+    circle(center, 72.0, #442e2b);
+    // 角度は約 137.5 度。半径は番号の平方根に比例させる。
+    let phase = t * 15.0;
+    let count = integer(phase);
+    repeat 350 as i {
+        let n = float(350 - i) + phase - float(count);
+        let angle = float(count - 350 + i) * 2.399963;
+        let radius = 3.6;
+        // ニュートン法。5 回の反復で平方根を近似する。
+        let r1 = (18.0 + n / 18.0) * 0.5;
+        let r2 = (r1 + n / r1) * 0.5;
+        let r3 = (r2 + n / r2) * 0.5;
+        let r4 = (r3 + n / r3) * 0.5;
+        let r = radius * (r4 + n / r4) * 0.5;
+        let pos = point(84.0 + r * cos(angle), 84.0 + r * sin(angle));
+        let red = 157 + (i * 93 / 350);
+        let green = 71 + (i * 143 / 350);
+        circle(pos, 2.46, rgb(red * 65536 + green * 256 + 61));
+    }
+    circle(center, 2.8, #fff5b1);
+}

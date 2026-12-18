@@ -1,0 +1,48 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(192, 130);
+    fps(24);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        if 14.0 < t { t = t - 14.0; }
+    }
+}
+
+on draw() {
+    let offset = (t - 7.0) * 21.0;
+    let distance = max(integer(offset), -integer(offset));
+    let day = min(100, distance * 2);
+    let sky = rgb((8 + day / 2) * 65536 + (16 + day) * 256 + 40 + day);
+    clear(sky);
+    if day < 60 {
+        repeat 67 as i {
+            let brightness = 172 - day * 2;
+            pixel(mod(i * 83, 192), mod(i * 137, 103), rgb(brightness * 65793));
+        }
+    }
+    let center = point(96.0, 55.0);
+    repeat 60 as i {
+        let a = 6.283185 * float(i) / 60.0;
+        let r = 29.0 + 3.0 * cos(11.0 * a + t);
+        circle(point(96.0 + r * cos(a), 55.0 + r * sin(a)), 3.8, #fbb454);
+    }
+    circle(center, 31.0, #ffcf73);
+    circle(center, 29.0, #fff3b9);
+    circle(point(96.0 + offset, 55.0), 30.0, sky);
+    circle(point(17.0, 315.0), 222.0, #1a2940);
+    circle(point(149.0, 248.0), 151.0, #142036);
+}

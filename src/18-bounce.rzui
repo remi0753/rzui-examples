@@ -1,0 +1,39 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+
+on setup() {
+    image(160, 112);
+    fps(30);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        t = t - float(integer(t));
+    }
+}
+
+on draw() {
+    clear(#162d42);
+    repeat 160 as x {
+        pixel(x, 96, #508790);
+    }
+    let height = 284.0 * t * (1.0 - t);
+    repeat 29 as j {
+        let x = 66 + j;
+        pixel(x, 95, #2e5368);
+        if height < 25.0 { pixel(x, 95, #10192c); }
+    }
+    circle(point(80.0, 84.0 - height), 11.0, #ea6455);
+    circle(point(79.0, 82.0 - height), 9.0, #ff915b);
+    circle(point(76.0, 78.0 - height), 2.5, #ffe4a4);
+}

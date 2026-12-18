@@ -1,0 +1,5 @@
+rzui 2;
+
+on draw() {
+    text(1, 1, "こんにちは、RZUI！", #79e3c5);
+}

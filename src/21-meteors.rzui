@@ -1,0 +1,101 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(224, 144);
+state colors = grid(144, 1);
+state seed = 781;
+state flash = 0.0;
+
+on setup() {
+    image(224, 144);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 144 as y {
+        // 地平線に近づくほど赤みを増やす。
+        let r = 8 + y * y / 180;
+        let g = 12 + y / 3;
+        let b = 37 + y * 3 / 4;
+        put(colors, y, r * 65536 + g * 256 + b);
+    }
+    freeze(background, colors);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if kind == down && inside { flash = 0.0; }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        flash = flash + dt;
+        if 3.6 < flash { flash = flash - 3.6; }
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    seed = 781;
+    repeat 136 as i {
+        seed = nextSeed(seed);
+        let x = mod(seed, 224);
+        let y = mod(seed / 224, 112);
+        let shine = integer(45.0 + 45.0 * sin(t * 2.4 + float(i) * 1.7));
+        pixel(x, y, rgb((97 + shine) * 65536 + (115 + shine) * 256 + 162 + shine));
+        if mod(i, 14) == 0 && 59 < shine {
+            pixel(x + 1, y, #6f86b1);
+            pixel(x - 1, y, #6f86b1);
+            pixel(x, y + 1, #6f86b1);
+            pixel(x, y - 1, #6f86b1);
+            pixel(x, y, #ffebc9);
+        }
+    }
+    circle(point(181.0, 29.0), 12.0, #fff1bf);
+    circle(point(186.0, 25.0), 11.5, #13152f);
+
+    // 発生時刻も傾きも少しずつ異なる 3 本。尾から先に描く。
+    repeat 3 as j {
+        let age = flash - float(j) * 0.91;
+        if 0.0 < age && age < 1.64 {
+            repeat 53 as k {
+                let u = age - float(52 - k) * 0.008;
+                if 0.0 < u {
+                    let x = 169.0 + 24.0 * float(j) - 132.0 * u;
+                    let y = 2.0 + (90.0 - 12.0 * float(j)) * u;
+                    let c = k * 3;
+                    pixel(integer(x), integer(y), rgb((41 + c) * 65536 + (69 + c) * 256 + 99 + c));
+                    if k == 52 {
+                        circle(point(x, y), 1.8, #fff3cd);
+                        pixel(integer(x), integer(y) + 3, #ffdc9a);
+                    }
+                }
+            }
+        }
+    }
+
+    // 大きな円を連ねると、稜線より下を少ない描画命令で隠せる。
+    repeat 76 as i {
+        let x = 3.0 * float(i);
+        let ridge = 105.0 + 9.0 * sin(x * 0.048) + 4.0 * sin(x * 0.12);
+        circle(point(x, ridge + 26.0), 30.0, #302c52);
+    }
+    repeat 76 as i {
+        let x = 3.0 * float(i);
+        circle(point(x, 142.0 - 0.12 * x + 6.0 * sin(x * 0.041)), 21.0, #1c203d);
+    }
+    repeat 32 as i {
+        let x = float(i * 7);
+        let h = float(9 + mod(i * 47, 16));
+        repeat 7 as k {
+            let s = float(k) / 6.0;
+            circle(point(x, 143.0 - h + h * s), 1.4 + 5.0 * s, #0a1427);
+        }
+    }
+}

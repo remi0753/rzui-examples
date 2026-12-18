@@ -1,0 +1,289 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state cx = 158.0;
+state cy = 95.0;
+state coast = grid(180, 1);
+state strip = grid(7, 64);
+state stations = grid(8, 1);
+
+on setup() {
+    image(208, 200);
+    fps(20);
+    // 1 区間を高さ 2 画素で描く。長さは stamp の倍率で変える。
+    repeat 64 as j {
+        let base = 7 * j;
+        put(strip, base + 1, j / 32);
+        put(strip, base + 2, mod(j, 32));
+        put(strip, base + 3, 31);
+        put(strip, base + 5, 1);
+        put(strip, base + 6, -1);
+    }
+    // 観測点を x * 1000 + y で保存。
+    put(stations, 0, 144035);
+    put(stations, 1, 133073);
+    put(stations, 2, 132088);
+    put(stations, 3, 129115);
+    put(stations, 4, 105124);
+    put(stations, 5, 84124);
+    put(stations, 6, 57126);
+    put(stations, 7, 38142);
+
+    // 海岸線の模式図。下 3 桁は右端、次の 3 桁は左端、残りは上からの位置。
+    // 例として 20146162 は y = 20 の x = 146〜162 を塗る。
+
+    // 北海道
+    put(coast, 0, 8153153);
+    put(coast, 1, 10151154);
+    put(coast, 2, 12146146);
+    put(coast, 3, 12151155);
+    put(coast, 4, 14147156);
+    put(coast, 5, 16147157);
+    put(coast, 6, 18148159);
+    put(coast, 7, 20148161);
+    put(coast, 8, 22149163);
+    put(coast, 9, 22176177);
+    put(coast, 10, 24142168);
+    put(coast, 11, 24174176);
+    put(coast, 12, 26142173);
+    put(coast, 13, 26174175);
+    put(coast, 14, 28142173);
+    put(coast, 15, 28174175);
+    put(coast, 16, 30142173);
+    put(coast, 17, 30174180);
+    put(coast, 18, 32130136);
+    put(coast, 19, 32140171);
+    put(coast, 20, 32172178);
+    put(coast, 21, 32182185);
+    put(coast, 22, 34131143);
+    put(coast, 23, 34143174);
+    put(coast, 24, 34175182);
+    put(coast, 25, 36128141);
+    put(coast, 26, 36143149);
+    put(coast, 27, 36149179);
+    put(coast, 28, 38125139);
+    put(coast, 29, 38151165);
+    put(coast, 30, 40126132);
+    put(coast, 31, 40154163);
+    put(coast, 32, 42127132);
+    put(coast, 33, 42157163);
+    put(coast, 34, 44127135);
+    put(coast, 35, 44160162);
+    put(coast, 36, 46126140);
+    put(coast, 37, 48126132);
+    put(coast, 38, 50129131);
+
+    // 本州
+    put(coast, 39, 50135135);
+    put(coast, 40, 52131135);
+    put(coast, 41, 54125128);
+    put(coast, 42, 54131135);
+    put(coast, 43, 56125129);
+    put(coast, 44, 56133135);
+    put(coast, 45, 58124135);
+    put(coast, 46, 60124139);
+    put(coast, 47, 62126140);
+    put(coast, 48, 64127141);
+    put(coast, 49, 66127142);
+    put(coast, 50, 68126143);
+    put(coast, 51, 70124143);
+    put(coast, 52, 72126142);
+    put(coast, 53, 74126141);
+    put(coast, 54, 76127142);
+    put(coast, 55, 78127141);
+    put(coast, 56, 80127139);
+    put(coast, 57, 82126140);
+    put(coast, 58, 84124140);
+    put(coast, 59, 86124137);
+    put(coast, 60, 86140141);
+    put(coast, 61, 88123136);
+    put(coast, 62, 90123135);
+    put(coast, 63, 92122136);
+    put(coast, 64, 94119136);
+    put(coast, 65, 96102102);
+    put(coast, 66, 96116137);
+    put(coast, 67, 98097103);
+    put(coast, 68, 98115137);
+    put(coast, 69, 100098100);
+    put(coast, 70, 100114137);
+    put(coast, 71, 102098101);
+    put(coast, 72, 102109137);
+    put(coast, 73, 104097101);
+    put(coast, 74, 104107136);
+    put(coast, 75, 106096127);
+    put(coast, 76, 106128136);
+    put(coast, 77, 108094125);
+    put(coast, 78, 108126137);
+    put(coast, 79, 110091122);
+    put(coast, 80, 110123137);
+    put(coast, 81, 112089120);
+    put(coast, 82, 112121138);
+    put(coast, 83, 114077079);
+    put(coast, 84, 114087118);
+    put(coast, 85, 114119139);
+    put(coast, 86, 116076082);
+    put(coast, 87, 116091122);
+    put(coast, 88, 116123141);
+    put(coast, 89, 118066097);
+    put(coast, 90, 118098129);
+    put(coast, 91, 118130131);
+    put(coast, 92, 118134137);
+    put(coast, 93, 120058089);
+    put(coast, 94, 120090121);
+    put(coast, 95, 120122126);
+    put(coast, 96, 120126131);
+    put(coast, 97, 120133137);
+    put(coast, 98, 122055086);
+    put(coast, 99, 122087118);
+    put(coast, 100, 122119125);
+    put(coast, 101, 122132137);
+    put(coast, 102, 124052083);
+    put(coast, 103, 124084093);
+    put(coast, 104, 124096118);
+    put(coast, 105, 124118123);
+    put(coast, 106, 124132136);
+    put(coast, 107, 126049080);
+    put(coast, 108, 126080092);
+    put(coast, 109, 126099105);
+    put(coast, 110, 126105118);
+    put(coast, 111, 126120122);
+    put(coast, 112, 126132133);
+    put(coast, 113, 128041067);
+    put(coast, 114, 128067073);
+    put(coast, 115, 128081090);
+    put(coast, 116, 128100102);
+    put(coast, 117, 128104117);
+    put(coast, 118, 130041059);
+    put(coast, 119, 130079088);
+    put(coast, 120, 130105113);
+    put(coast, 121, 132039054);
+    put(coast, 122, 132077087);
+    put(coast, 123, 134038044);
+    put(coast, 124, 134047052);
+    put(coast, 125, 134078087);
+    put(coast, 126, 136079086);
+    put(coast, 127, 138081084);
+
+    // 四国
+    put(coast, 128, 130073073);
+    put(coast, 129, 132068075);
+    put(coast, 130, 134061076);
+    put(coast, 131, 136060074);
+    put(coast, 132, 138054073);
+    put(coast, 133, 140055064);
+    put(coast, 134, 140066072);
+    put(coast, 135, 142054061);
+    put(coast, 136, 142069071);
+    put(coast, 137, 144053060);
+    put(coast, 138, 146053056);
+    put(coast, 139, 148054057);
+
+    // 九州
+    put(coast, 140, 136039039);
+    put(coast, 141, 138030030);
+    put(coast, 142, 138034042);
+    put(coast, 143, 140026031);
+    put(coast, 144, 140032048);
+    put(coast, 145, 142027047);
+    put(coast, 146, 144027031);
+    put(coast, 147, 144031047);
+    put(coast, 148, 146028031);
+    put(coast, 149, 146034050);
+    put(coast, 150, 148029030);
+    put(coast, 151, 148034047);
+    put(coast, 152, 150034046);
+    put(coast, 153, 152033045);
+    put(coast, 154, 154031044);
+    put(coast, 155, 156031044);
+    put(coast, 156, 158032044);
+    put(coast, 157, 160031035);
+    put(coast, 158, 160038044);
+    put(coast, 159, 162030035);
+    put(coast, 160, 162037042);
+    put(coast, 161, 164033034);
+    put(coast, 162, 164037040);
+
+    // 佐渡・淡路・対馬・南西諸島など
+    put(coast, 163, 92115116);
+    put(coast, 164, 94114115);
+    put(coast, 165, 130077078);
+    put(coast, 166, 132076077);
+    put(coast, 167, 126028029);
+    put(coast, 168, 128027028);
+    put(coast, 169, 137024025);
+    put(coast, 170, 168040041);
+    put(coast, 171, 171039040);
+    put(coast, 172, 171034036);
+    put(coast, 173, 179029031);
+    put(coast, 174, 182027028);
+    put(coast, 175, 189018020);
+    put(coast, 176, 191016018);
+    put(coast, 177, 120050050);
+    put(coast, 178, 114055056);
+    put(coast, 179, 134120120);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        cx = x;
+        cy = y;
+        t = 0.0;
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        if 10.0 < t { t = t - 10.0; }
+    }
+}
+
+on draw() {
+    clear(#10283f);
+    // 緯線・経線の目印と陸地を順番に描く。
+    repeat 8 as row {
+        repeat 13 as x { pixel(16 * x, 24 * row, #28506a); }
+        repeat 13 as y { pixel(24 * row, 16 * y, #28506a); }
+    }
+    repeat 180 as i {
+        let section = get(coast, i);
+        let y = section / 1000000;
+        let left = mod(section / 1000, 1000);
+        let width = mod(section, 1000) - left;
+        stamp(strip, left, y, width, 0, #77b998);
+        pixel(left, y, #a6ceb0);
+        pixel(left + width, y + 1, #3a887b);
+    }
+
+    // 表示上の速さは P 波が毎秒 48 画素、S 波が毎秒 28 画素。
+    let p = t * 48.0;
+    let s = t * 28.0;
+    repeat 328 as i {
+        let a = float(i) * 6.283185 / 328.0;
+        let u = cos(a);
+        let v = sin(a);
+        circle(point(cx + u * p, cy + v * p), 0.95, #7aebff);
+        circle(point(cx + u * s, cy + v * s), 1.1, #ff994f);
+    }
+    repeat 8 as i {
+        let station = get(stations, i);
+        let x = float(station / 1000);
+        let y = float(mod(station, 1000));
+        let d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+        let pos = point(x, y);
+        circle(pos, 3.1, #0a192f);
+        circle(pos, 1.65, #ffffff);
+        if d2 < p * p { circle(pos, 2.0, #7aebff); }
+        if d2 < s * s { circle(pos, 2.0, #ff994f); }
+    }
+    circle(point(cx, cy), 4.3, #fd5c59);
+    circle(point(cx, cy), 1.8, #fff2bd);
+}

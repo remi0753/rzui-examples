@@ -1,0 +1,23 @@
+rzui 2;
+
+state level = 0;
+
+on setup() {
+    number("charge", 0.65, 0.0, 1.0);
+}
+
+on data() {
+    level = integer(20.0 * value("charge") + 0.5);
+}
+
+on draw() {
+    text(1, 1, "BATTERY", #fcdd98);
+    text(1, 2, "[                    ]", #aabed4);
+    repeat 20 as i {
+        if i < level {
+            text(i + 2, 2, "▮", #71ded0);
+        } else {
+            text(i + 2, 2, "·", #54657a);
+        }
+    }
+}

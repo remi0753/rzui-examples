@@ -1,0 +1,26 @@
+rzui 2;
+
+on setup() {
+    image(144, 96);
+}
+
+on draw() {
+    clear(#183342);
+    repeat 8 as row {
+        repeat 12 as col {
+            let x = 12 * col;
+            let y = 12 * row;
+            repeat 12 as k {
+                if mod(row + col, 2) == 0 {
+                    pixel(x + k, y + 3, #ef8d71);
+                    pixel(x + k, y + 6, #ffca86);
+                    pixel(x + k, y + 9, #ef8d71);
+                } else {
+                    pixel(x + 3, y + k, #4eacab);
+                    pixel(x + 6, y + k, #b7f4da);
+                    pixel(x + 9, y + k, #4eacab);
+                }
+            }
+        }
+    }
+}

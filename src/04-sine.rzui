@@ -1,0 +1,15 @@
+rzui 2;
+
+on setup() {
+    image(192, 96);
+}
+
+on draw() {
+    clear(#122035);
+    repeat 192 as x {
+        let angle = float(x) * 6.283185 / 96.0;
+        let y = 48 - integer(31.0 * sin(angle));
+        if mod(x, 4) == 0 { pixel(x, 48, #51627e); }
+        circle(point(float(x), float(y)), 1.2, #77e4d7);
+    }
+}

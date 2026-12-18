@@ -1,0 +1,83 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state wall = grid(7, 56);
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (13 + y / 2) * 65536 + (18 + y / 4) * 256 + 59 + y / 2);
+    }
+    freeze(background, colors);
+    repeat 56 as i {
+        put(wall, i * 7 + 1, i);
+        put(wall, i * 7 + 3, 1);
+        put(wall, i * 7 + 5, 1);
+        put(wall, i * 7 + 6, -1);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    circle(point(151.0, 22.0), 11.0, #ffe8b8);
+    repeat 36 as i {
+        pixel(mod(53 * i, 192), mod(i * 71, 44), #bac4eb);
+    }
+    // 屋上の高さと点灯する窓を棟ごとに変える。
+    repeat 16 as tower {
+        let x = tower * 13;
+        let y = 54 + mod(39 * tower, 25);
+        repeat 12 as j {
+            stamp(wall, x + j - 6, y - 9, 0, 0, #1c203e);
+            stamp(wall, x + j - 6, y + 47, 0, 0, #1c203e);
+        }
+        repeat 5 as k {
+            if mod(k + 2 * tower, 3) == 0 {
+                pixel(x + 2, y + k * 7, #ffc17b);
+                pixel(x + 3, y + k * 7, #ffc17b);
+            }
+            pixel(x - 3, y + k * 7 + 2, #727ba7);
+        }
+    }
+    repeat 5 as pier {
+        let x = float(13 + pier * 43);
+        repeat 7 as k { circle(point(x, 87.0 + float(6 * k)), 4.4, #11152b); }
+    }
+    repeat 192 as x {
+        pixel(x, 84, #db8974);
+        pixel(x, 85, #0e1229);
+        pixel(x, 86, #0e1229);
+    }
+    // 車列が完全に画面を出てから左側に戻す。
+    let head = mod(integer(t * 44.0), 416) - 40;
+    repeat 4 as car {
+        let x = head - 45 * car;
+        repeat 9 as i {
+            circle(point(float(x + i * 4), 76.0), 6.2, #364369);
+        }
+        repeat 7 as window {
+            let wx = x + window * 5;
+            circle(point(float(wx), 75.0), 1.9, #ffce81);
+        }
+        repeat 42 as j { pixel(x + j - 5, 80, #ec675c); }
+        if car == 0 { circle(point(float(x + 37), 78.0), 1.6, #fffdd7); }
+    }
+}

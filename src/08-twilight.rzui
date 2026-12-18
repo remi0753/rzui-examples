@@ -1,0 +1,24 @@
+rzui 2;
+
+state sky = grid(180, 108);
+state colors = grid(108, 1);
+
+on setup() {
+    image(180, 108);
+    // 各画素に行番号を入れ、RGB の表から空を一度だけ作る。
+    ramp(sky, 0, 1, 0, 1);
+    repeat 108 as y {
+        let r = min(255, 62 + y * 3);
+        let g = 45 + y;
+        put(colors, y, r * 65536 + g * 256 + 124);
+    }
+    freeze(sky, colors);
+}
+
+on draw() {
+    roll(sky, 0);
+    circle(point(119.0, 62.0), 17.0, #ffe2a2);
+    circle(point(25.0, 212.0), 154.0, #70416b);
+    circle(point(148.0, 185.0), 111.0, #372e56);
+    circle(point(28.0, 214.0), 135.0, #1b2341);
+}

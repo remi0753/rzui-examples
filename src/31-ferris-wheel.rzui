@@ -1,0 +1,70 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (52 + y) * 65536 + (39 + y / 2) * 256 + 99 + y / 4);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    repeat 19 as b {
+        let x = float(b * 11);
+        let h = integer(10.0 + 9.0 * sin(float(b) * 1.9));
+        repeat 6 as j {
+            circle(point(x, 119.0 - float(h) + float(j * 4)), 6.0, #2c2547);
+        }
+        repeat 3 as k { pixel(integer(x) - 2, 118 - h + k * 4, #ffd090); }
+    }
+    let hub = point(96.0, 53.0);
+    repeat 64 as i {
+        let f = float(i);
+        circle(point(96.0 - f * 0.48, 53.0 + f), 1.4, #38284e);
+        circle(point(96.0 + f * 0.48, 53.0 + f), 1.4, #38284e);
+    }
+    repeat 240 as i {
+        let a = float(i) * 6.283185 / 240.0;
+        pixel(integer(96.0 + 45.0 * cos(a)), integer(53.0 + 45.0 * sin(a)), #ffe09f);
+    }
+    repeat 12 as i {
+        let angle = 0.24 * t + float(i) * 0.523599;
+        let u = cos(angle);
+        let v = sin(angle);
+        repeat 23 as j {
+            let d = float(j * 2);
+            pixel(integer(96.0 + d * u), integer(53.0 + d * v), #ef8f86);
+        }
+        let x = 96.0 + 45.0 * u;
+        let y = 53.0 + 45.0 * v;
+        circle(point(x, y), 1.75, #ffeabc);
+        let p = point(x, y + 6.0);
+        if mod(i, 2) == 0 { circle(p, 4.7, #ef675d); }
+        else { circle(p, 4.7, #218095); }
+        circle(point(x, y + 5.0), 2.8, #ffe0a2);
+        repeat 3 as k { pixel(integer(x), integer(y) + 4 + k, #a35551); }
+    }
+    circle(hub, 6.0, #ef675d);
+    circle(hub, 3.3, #ffe8a2);
+}

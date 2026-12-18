@@ -1,0 +1,151 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state furniture = true;
+state line = grid(7, 32);
+
+on setup() {
+    image(216, 150);
+    fps(20);
+    // 32 画素の線を再利用する。stamp の第 4・5 引数が線の向き。
+    repeat 32 as i {
+        let base = i * 7;
+        put(line, base + 2, i);
+        put(line, base + 3, 1);
+        put(line, base + 5, 1);
+        put(line, base + 6, -1);
+    }
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down { furniture = !furniture; }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(20); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+        if 1.0 < t { t = t - 1.0; }
+    }
+}
+
+on draw() {
+    clear(#202c39);
+    // フローリングと壁。右下は廊下に面した開口部。
+    repeat 7 as i {
+        let x = 32 * i;
+        repeat 11 as row { stamp(line, x, 10 + row * 13, 1, 0, #273443); }
+        repeat 4 as k {
+            stamp(line, x, k, 1, 0, #967967);
+            if i < 5 || i == 6 { stamp(line, x, 149 - k, 1, 0, #967967); }
+        }
+    }
+    repeat 5 as i {
+        repeat 4 as k {
+            stamp(line, k, 32 * i, 0, 1, #967967);
+            stamp(line, 215 - k, 32 * i, 0, 1, #967967);
+        }
+    }
+    // ラグ、ローテーブル、テレビ。
+    repeat 3 as i {
+        repeat 24 as k { stamp(line, 35 + i * 30, 57 + k, 1, 0, #334859); }
+    }
+    repeat 2 as side {
+        repeat 8 as k { stamp(line, 50 + side * 32, 12 + k, 1, 0, #0d1727); }
+        stamp(line, 50 + side * 32, 18, 1, 0, #6591a0);
+    }
+    circle(point(79.0, 67.0), 15.0, #473138);
+    circle(point(79.0, 65.0), 14.0, #b97d55);
+    circle(point(75.0, 61.0), 4.0, #fee2b4);
+    circle(point(75.0, 61.0), 2.6, #523340);
+    circle(point(79.0, 61.0), 1.4, #fee2b4);
+
+    // 3 人掛けソファ。背もたれを y = 102 の線分として扱う。
+    repeat 3 as seat {
+        let x = 38 + seat * 24;
+        repeat 22 as k {
+            stamp(line, x + k, 80, 0, 1, #558e8c);
+        }
+        stamp(line, x, 104, 1, 0, #87b8a8);
+    }
+    repeat 2 as side {
+        repeat 6 as k { stamp(line, 32 + side * 78 + k, 80, 0, 1, #366565); }
+    }
+    repeat 10 as k {
+        stamp(line, 37 + k * 5, 109, 1, 0, #315657);
+    }
+    // 背の高い本棚。背板は x = 135 の線分。
+    repeat 2 as half {
+        repeat 15 as k { stamp(line, 129 + k, 20 + half * 32, 0, 1, #805345); }
+        stamp(line, 135, 20 + half * 32, 0, 1, #452e32);
+    }
+    repeat 7 as shelf {
+        repeat 9 as k {
+            pixel(131 + k, 23 + shelf * 9, #e9b578);
+            pixel(133 + k, 25 + shelf * 9, #80aabe);
+            pixel(131 + k, 26 + shelf * 9, #cb725e);
+        }
+    }
+    // ダイニングと鉢植え。
+    repeat 4 as i {
+        let a = 1.570796 * float(i);
+        circle(point(178.0 + 24.0 * cos(a), 95.0 + 24.0 * sin(a)), 7.0, #97624f);
+    }
+    circle(point(178.0, 95.0), 19.0, #cb9161);
+    circle(point(178.0, 95.0), 16.0, #b98059);
+    repeat 2 as pot {
+        let x = 20.0 + 169.0 * float(pot);
+        let y = 126.0 - 104.0 * float(pot);
+        circle(point(x, y), 10.0, #c57b5c);
+        repeat 7 as leaf {
+            let a = float(leaf) * 2.4;
+            circle(point(x + 6.0 * cos(a), y + 6.0 * sin(a)), 4.5, #428268);
+        }
+        circle(point(x, y), 5.5, #93c27d);
+    }
+
+    // AP は (36, 36)。各方向について家具を横切るか一度判定する。
+    // 線分より向こうにある波面だけ、係数を掛けて暗くする。
+    repeat 76 as ray {
+        let a = float(ray) * 6.283185 / 76.0;
+        let u = cos(a);
+        let v = sin(a);
+        // 交点の判定は分母を払って行う。水平・垂直の方向でもゼロ除算しない。
+        let bookcase = furniture && 0.0 < u && -16.0 * u < 99.0 * v && 99.0 * v < 48.0 * u;
+        let couch = furniture && 0.0 < v && -4.0 * v < 66.0 * u && 66.0 * u < 80.0 * v;
+        repeat 6 as ring {
+            let r = (float(ring) + t) * 34.0;
+            let x = 36.0 + r * u;
+            let y = 36.0 + r * v;
+            if 4.0 < x && x < 211.0 && 4.0 < y && y < 145.0 {
+                let intensity = 17600 / (80 + integer(r));
+                if bookcase && 135.0 < x {
+                    circle(point(x, y), 1.25, rgb(25 * 65536 + (47 + intensity / 4) * 256 + 61 + intensity / 4));
+                } else {
+                    if couch && 102.0 < y {
+                        circle(point(x, y), 1.25, rgb(25 * 65536 + (47 + intensity / 2) * 256 + 61 + intensity / 2));
+                    } else {
+                        circle(point(x, y), 1.35, rgb(41 * 65536 + min(255, 47 + intensity) * 256 + min(255, 61 + intensity)));
+                    }
+                }
+            }
+        }
+    }
+
+    // アンテナ 2 本と状態ランプ。減衰を外すと橙色になる。
+    repeat 2 as side {
+        repeat 12 as k { pixel(29 + side * 14, 22 + k, #e0ebe6); }
+    }
+    repeat 19 as i {
+        repeat 9 as j { pixel(27 + i, 32 + j, #eef3dd); }
+    }
+    if furniture { circle(point(36.0, 36.0), 2.4, #169775); }
+    else { circle(point(36.0, 36.0), 2.4, #ef823d); }
+}

@@ -1,0 +1,58 @@
+rzui 2;
+
+state paused = false;
+state dots = grid(204, 180);
+state zero = grid(204, 180);
+state colors = grid(4, 1);
+state black = grid(1, 1);
+state px = 102;
+state py = 6;
+state seed = 1049;
+
+on setup() {
+    image(204, 180);
+    fps(24);
+    put(colors, 0, 991026);
+    put(colors, 1, 7320529);
+    put(colors, 2, 16754285);
+    put(colors, 3, 16769690);
+    put(dots, 6 * 204 + 102, 1);
+    put(dots, 172 * 204 + 6, 2);
+    put(dots, 172 * 204 + 198, 3);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        ramp(dots, 0, 0, 0, 1);
+        px = integer(x);
+        py = integer(y);
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        repeat 100 as i {
+            seed = nextSeed(seed);
+            let corner = mod(seed, 3);
+            if corner == 0 {
+                px = (px + 102) / 2;
+                py = (py + 6) / 2;
+            } else {
+                px = (px + 6 + 192 * (corner - 1)) / 2;
+                py = (py + 172) / 2;
+            }
+            put(dots, py * 204 + px, corner + 1);
+        }
+    }
+}
+
+on draw() {
+    palette(dots, zero, colors, black, #000000);
+}

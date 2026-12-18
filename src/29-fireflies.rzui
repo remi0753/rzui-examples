@@ -1,0 +1,64 @@
+rzui 2;
+
+state t = 0.0;
+state paused = false;
+state background = grid(192, 120);
+state colors = grid(120, 1);
+
+on setup() {
+    image(192, 120);
+    fps(24);
+    ramp(background, 0, 1, 0, 1);
+    repeat 120 as y {
+        put(colors, y, (6 + y / 9) * 65536 + (19 + y / 3) * 256 + 32 + y / 3);
+    }
+    freeze(background, colors);
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(24); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        t = t + dt;
+    }
+}
+
+on draw() {
+    roll(background, 0);
+    // 対岸の森を左右で高くする。
+    repeat 46 as i {
+        let x = float(i * 5);
+        let y = 71.0 - 0.0036 * (x - 88.0) * (x - 88.0);
+        circle(point(x, y), 9.0 + float(mod(31 * i, 9)), #113434);
+    }
+    repeat 33 as i {
+        let phase = float(i) * 2.39;
+        let x = float(mod(i * 67, 191)) + 9.0 * sin(t * 0.63 + phase);
+        let y = 46.0 + 22.0 * sin(phase * 3.2 + t * 0.38) + 5.0 * sin(phase + t * 1.4);
+        let light = 0.5 + 0.5 * cos(phase + t * (1.5 + 0.1 * float(mod(i, 7))));
+        if 0.27 < light {
+            let p = point(x, y);
+            let c = integer(170.0 * light);
+            circle(p, light * 5.7, #20463f);
+            circle(p, light * 3.3, rgb((c / 2 + 31) * 65536 + (c / 2 + 67) * 256 + 52));
+            circle(p, light * 1.6, rgb((78 + c) * 65536 + (83 + c) * 256 + 115));
+            repeat 7 as j {
+                let dx = integer(2.0 * sin(float(j) + t * 4.0));
+                pixel(integer(x) + dx, 79 + integer((72.0 - y) * 0.45) + j, #657a4c);
+            }
+        }
+    }
+    repeat 55 as i {
+        let x = float(mod(i * 17, 192));
+        let h = 6.0 + float(mod(i * 31, 22));
+        repeat 12 as j {
+            let v = float(j) / 12.0;
+            circle(point(x + 4.0 * v * v * sin(t + x), 119.0 - h * v), 1.2, #082623);
+        }
+    }
+}

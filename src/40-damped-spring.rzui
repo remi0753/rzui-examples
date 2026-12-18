@@ -1,0 +1,57 @@
+rzui 2;
+
+state paused = false;
+state offset = 32.0;
+state velocity = 0.0;
+state rest = 0.0;
+
+on setup() {
+    image(140, 160);
+    fps(30);
+}
+
+on pointer(kind, x, y, inside, id) {
+    if inside && kind == down {
+        offset = float(clamp(integer(y) - 93, -38, 38));
+        velocity = 0.0;
+    }
+}
+
+on key(code, modifiers, chars) {
+    if code == 49 {
+        paused = !paused;
+        if paused { fps(0); } else { fps(30); }
+    }
+}
+
+on update(dt) {
+    if !paused && 0.0 < dt {
+        // 1 回の更新は最大 12 ステップ。長い中断のあとも刻み幅を一定にする。
+        rest = rest + dt;
+        if 0.1 < rest { rest = 0.1; }
+        repeat 12 {
+            if 0.0083333 < rest {
+                velocity = velocity + (-33.0 * offset - 0.9 * velocity) / 120.0;
+                offset = offset + velocity / 120.0;
+                rest = rest - 1.0 / 120.0;
+            }
+        }
+    }
+}
+
+on draw() {
+    clear(#17273f);
+    let y = 93.0 + offset;
+    repeat 71 as i {
+        pixel(35 + i, 12, #accad5);
+        if mod(i, 3) == 0 { pixel(35 + i, 93, #486477); }
+    }
+    repeat 320 as coil {
+        let f = float(coil) / 319.0;
+        let x = 70.0 + 10.0 * sin(f * 43.982297);
+        circle(point(x, 12.0 + (y - 19.0) * f), 1.0, #a9e8d8);
+    }
+    circle(point(70.0, y), 13.0, #dd674c);
+    circle(point(68.0, y - 2.0), 10.0, #ff9e66);
+    circle(point(65.0, y - 6.0), 3.0, #ffe7ab);
+}
