@@ -37,7 +37,7 @@ on draw() {
         let y = 60.0 + r * 0.6 * sin(a);
         let u = -sin(a);
         let v = 0.6 * cos(a);
-        // 頭から離れるほど尾の左右の振れ幅を大きくする。
+        // Increase the sideways motion toward the tip of the tail.
         repeat 18 as j {
             let d = float(17 - j);
             let wave = d * d * 0.021 * sin(a * 13.0 - d * 0.3);

@@ -14,7 +14,7 @@ on setup() {
         put(colors, y, (8 + y / 6) * 65536 + (12 + y / 5) * 256 + 34 + y / 2);
     }
     freeze(background, colors);
-    // 線の先端ほど暗くする。長さだけをフレームごとに変える。
+    // Fade each streak toward the tip. Only its length changes between frames.
     repeat 44 as i {
         let base = i * 7;
         let c = 43 - i;

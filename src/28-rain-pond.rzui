@@ -30,7 +30,7 @@ on update(dt) {
 
 on draw() {
     roll(background, 0);
-    // ハスの葉と花。
+    // Lily pads and a flower.
     repeat 4 as i {
         let x = float(26 + mod(i * 71, 136));
         let y = float(38 + mod(i * 47, 66));

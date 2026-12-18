@@ -7,7 +7,7 @@ state brush = grid(7, 64);
 on setup() {
     image(152, 128);
     fps(30);
-    // 半月より明るいときは、水平な線を左右に分けて描く。
+    // Split the lit span into two strokes so the brush can cover more than half the disk.
     repeat 64 as i {
         put(brush, i * 7 + 2, i);
         put(brush, i * 7 + 3, 63);
@@ -37,7 +37,7 @@ on draw() {
     circle(point(76.0, 64.0), 49.0, #222b4d);
     circle(point(76.0, 64.0), 46.0, #394265);
     let a = t * 0.59 + 0.67;
-    // 各行の半幅は球の輪郭から求める。境界の位置は半幅に cos(a) を掛けた値。
+    // At each latitude, multiply the disk's half-width by cos(a) to locate the shadow edge.
     repeat 144 as row {
         let lat = float(row) * 3.141592 / 143.0;
         let y = 64 - integer(46.0 * cos(lat));

@@ -29,7 +29,7 @@ on update(dt) {
     if !paused && 0.0 < dt {
         t = t + dt;
         head = mod(head + 116, 117);
-        // 以前の高さを 1 画素ずつ右へ送る代わりに、先頭の添字を動かす。
+        // Move the head of the circular buffer to shift the history one pixel to the right.
         put(history, head, tip);
     }
 }
@@ -47,7 +47,7 @@ on draw() {
             }
         }
     }
-    // 各段の半径は 1, 1/3, 1/5, ... に比例する。
+    // The radii follow the reciprocals of the odd integers (1, 1/3, 1/5, ...).
     px = 50.0;
     py = 60.0;
     repeat 6 as j {

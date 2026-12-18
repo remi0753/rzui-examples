@@ -28,7 +28,7 @@ on draw() {
         let a = 0.406 * float(i) - t * 1.1;
         let y = 38.0 * sin(a);
         let depth = cos(a);
-        // らせんを結ぶ横棒。
+        // Connect the two strands with rungs.
         repeat 13 as k {
             let p = point(x, 60.0 + y * float(k - 6) / 6.0);
             if mod(i, 2) == 0 { circle(p, 1.05, #826798); }

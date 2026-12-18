@@ -26,14 +26,14 @@ on draw() {
     let center = point(84.0, 84.0);
     circle(center, 79.0, #1e4a43);
     circle(center, 72.0, #442e2b);
-    // 角度は約 137.5 度。半径は番号の平方根に比例させる。
+    // Turn about 137.5 degrees per seed. Radius grows with the square root of the index.
     let phase = t * 15.0;
     let count = integer(phase);
     repeat 350 as i {
         let n = float(350 - i) + phase - float(count);
         let angle = float(count - 350 + i) * 2.399963;
         let radius = 3.6;
-        // ニュートン法。5 回の反復で平方根を近似する。
+        // Approximate the square root with five iterations of Newton's method.
         let r1 = (18.0 + n / 18.0) * 0.5;
         let r2 = (r1 + n / r1) * 0.5;
         let r3 = (r2 + n / r2) * 0.5;

@@ -24,7 +24,7 @@ on update(dt) {
 on draw() {
     clear(#412d3b);
     circle(point(70.0, 276.0), 181.0, #b17052);
-    // カップの取っ手とソーサー。
+    // Cup handle and saucer.
     repeat 72 as i {
         let a = float(i) * 6.283185 / 72.0;
         circle(point(69.0 + 42.0 * cos(a), 104.0 + 8.0 * sin(a)), 3.2, #e7ac86);

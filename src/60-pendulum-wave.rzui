@@ -24,8 +24,8 @@ on update(dt) {
 
 on draw() {
     clear(#10182d);
-    // 斜め上から見た模式図。20 秒間の往復回数を 10 回から 25 回まで増やす。
-    // 長さは周期の二乗に比例させ、奥の振り子から描く。
+    // In this oblique view, the pendulums make 10 to 25 full swings in 20 seconds.
+    // Length scales with the square of the period. Draw the farthest pendulum first.
     repeat 16 as i {
         let anchor = 19.0 + 11.0 * float(i);
         let cycles = float(i + 10);

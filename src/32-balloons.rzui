@@ -46,7 +46,7 @@ on draw() {
         let scale = 0.47 + float(i) * 0.17;
         let x = float(mod(54 + 65 * i + integer(t * scale * 15.0), 234) - 20);
         let y = 30.0 + float(mod(i * 19, 37)) + 8.0 * sin(float(i) + t * 0.63);
-        // 水平な断面ごとに縞の位置を変え、丸みを出す。
+        // Shift the stripes on each horizontal slice to follow the curve of the balloon.
         repeat 35 as j {
             let a = float(j) * 0.087;
             let w = 15.0 * sin(a);

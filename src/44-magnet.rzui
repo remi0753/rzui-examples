@@ -23,7 +23,7 @@ on update(dt) {
 
 on draw() {
     clear(#101c33);
-    // 極は (55, 72) と (137, 72)。張り出しの異なる弧を上下対称に重ねる。
+    // Draw mirrored arcs of varying heights between the poles at (55, 72) and (137, 72).
     repeat 2 as half {
         let sign = float(2 * half - 1);
         repeat 5 as path {

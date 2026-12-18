@@ -44,10 +44,10 @@ on update(dt) {
                 let c = 0 < get(field, p);
                 let r = x < 128 && 0 < get(field, p + 1);
                 if rule30 {
-                    // Rule 30 は「左 XOR (中央 OR 右)」。
+                    // Rule 30 computes left XOR (center OR right).
                     if !(l == (c || r)) { put(field, p + 129, 2); }
                 } else {
-                    // Rule 90 は左右が異なるときだけ点灯。
+                    // Rule 90 lights a cell if its left and right neighbors differ.
                     if !(l == r) { put(field, p + 129, 1); }
                 }
             }

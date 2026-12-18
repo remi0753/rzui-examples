@@ -30,7 +30,7 @@ on update(dt) {
 
 on draw() {
     roll(background, 0);
-    // 対岸の森を左右で高くする。
+    // Raise the trees at both ends of the far bank.
     repeat 46 as i {
         let x = float(i * 5);
         let y = 71.0 - 0.0036 * (x - 88.0) * (x - 88.0);

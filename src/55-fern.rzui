@@ -37,12 +37,12 @@ on update(dt) {
             let chance = mod(seed, 100);
             let oldX = x;
             if chance < 1 {
-                // 茎。
+                // Stem.
                 x = 0.0;
                 y = 0.16 * y;
             } else {
                 if chance < 86 {
-                    // 先端へ向かう小さな回転と縮小。
+                    // Rotate and shrink slightly toward the tip.
                     x = 0.85 * oldX + 0.04 * y;
                     y = -0.04 * oldX + 0.85 * y + 1.6;
                 } else {

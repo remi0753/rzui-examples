@@ -35,7 +35,7 @@ on update(dt) {
         if 0.033 < timeLeft {
             timeLeft = timeLeft - 0.033;
             if 0.033 < timeLeft { timeLeft = 0.0; }
-            // 1 歩の長さは 3 画素。全粒子の座標を最後にまとめて更新。
+            // Each particle takes a three-pixel step. Update all positions together at the end.
             repeat 112 as i {
                 seed = nextSeed(seed);
                 let dir = mod(seed, 4);

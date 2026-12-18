@@ -8,7 +8,7 @@ on setup() {
 
 on draw() {
     clear(#111630);
-    // 毎回同じ種に戻すと、再描画でも星が移動しない。
+    // Reset the seed on every redraw to keep the stars in place.
     seed = 412;
     repeat 135 as i {
         seed = nextSeed(seed);

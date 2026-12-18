@@ -42,7 +42,7 @@ on draw() {
         }
         circle(point(x, 56.0 - height * motion), 1.35, #71e8d1);
     }
-    // 両端を含めて節は mode + 1 個ある。
+    // Counting both fixed ends, there are mode + 1 nodes.
     repeat 7 as j {
         if j < mode + 1 {
             let x = 14.0 + 180.0 * float(j) / float(mode);

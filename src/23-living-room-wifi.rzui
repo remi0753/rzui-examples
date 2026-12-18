@@ -8,7 +8,7 @@ state line = grid(7, 32);
 on setup() {
     image(216, 150);
     fps(20);
-    // 32 画素の線を再利用する。stamp の第 4・5 引数が線の向き。
+    // Reuse one 32-pixel line. The fourth and fifth arguments to stamp set its direction.
     repeat 32 as i {
         let base = i * 7;
         put(line, base + 2, i);
@@ -38,7 +38,7 @@ on update(dt) {
 
 on draw() {
     clear(#202c39);
-    // フローリングと壁。右下は廊下に面した開口部。
+    // Draw the floor and walls. The opening at the lower right leads to the hallway.
     repeat 7 as i {
         let x = 32 * i;
         repeat 11 as row { stamp(line, x, 10 + row * 13, 1, 0, #273443); }
@@ -53,7 +53,7 @@ on draw() {
             stamp(line, 215 - k, 32 * i, 0, 1, #967967);
         }
     }
-    // ラグ、ローテーブル、テレビ。
+    // Rug, coffee table and TV.
     repeat 3 as i {
         repeat 24 as k { stamp(line, 35 + i * 30, 57 + k, 1, 0, #334859); }
     }
@@ -67,7 +67,7 @@ on draw() {
     circle(point(75.0, 61.0), 2.6, #523340);
     circle(point(79.0, 61.0), 1.4, #fee2b4);
 
-    // 3 人掛けソファ。背もたれを y = 102 の線分として扱う。
+    // Model the back of the three-seat sofa as a segment at y = 102.
     repeat 3 as seat {
         let x = 38 + seat * 24;
         repeat 22 as k {
@@ -81,7 +81,7 @@ on draw() {
     repeat 10 as k {
         stamp(line, 37 + k * 5, 109, 1, 0, #315657);
     }
-    // 背の高い本棚。背板は x = 135 の線分。
+    // Model the back of the bookcase as a segment at x = 135.
     repeat 2 as half {
         repeat 15 as k { stamp(line, 129 + k, 20 + half * 32, 0, 1, #805345); }
         stamp(line, 135, 20 + half * 32, 0, 1, #452e32);
@@ -93,7 +93,7 @@ on draw() {
             pixel(131 + k, 26 + shelf * 9, #cb725e);
         }
     }
-    // ダイニングと鉢植え。
+    // Dining table and potted plants.
     repeat 4 as i {
         let a = 1.570796 * float(i);
         circle(point(178.0 + 24.0 * cos(a), 95.0 + 24.0 * sin(a)), 7.0, #97624f);
@@ -111,13 +111,13 @@ on draw() {
         circle(point(x, y), 5.5, #93c27d);
     }
 
-    // AP は (36, 36)。各方向について家具を横切るか一度判定する。
-    // 線分より向こうにある波面だけ、係数を掛けて暗くする。
+    // Cast rays from the access point at (36, 36). Test each ray against the furniture once.
+    // Dim only the parts of each wavefront that have passed through a segment.
     repeat 76 as ray {
         let a = float(ray) * 6.283185 / 76.0;
         let u = cos(a);
         let v = sin(a);
-        // 交点の判定は分母を払って行う。水平・垂直の方向でもゼロ除算しない。
+        // Cross-multiply to avoid dividing by zero on horizontal and vertical rays.
         let bookcase = furniture && 0.0 < u && -16.0 * u < 99.0 * v && 99.0 * v < 48.0 * u;
         let couch = furniture && 0.0 < v && -4.0 * v < 66.0 * u && 66.0 * u < 80.0 * v;
         repeat 6 as ring {
@@ -139,7 +139,7 @@ on draw() {
         }
     }
 
-    // アンテナ 2 本と状態ランプ。減衰を外すと橙色になる。
+    // Draw the antennas and status light. Amber means furniture attenuation is off.
     repeat 2 as side {
         repeat 12 as k { pixel(29 + side * 14, 22 + k, #e0ebe6); }
     }

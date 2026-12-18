@@ -14,7 +14,7 @@ on key(code, modifiers, chars) {
 }
 
 on update(dt) {
-    // 左端から右端までの半周期を 1 拍とする。
+    // One beat spans half a cycle, from one end of the swing to the other.
     t = t + dt * float(bpm) * 3.141593 / 60.0;
 }
 

@@ -6,7 +6,7 @@ on setup() {
 
 on draw() {
     clear(#213b45);
-    // 先に串を描くと、団子の裏に隠れる。
+    // Draw the skewer first so the dumplings cover it.
     repeat 73 as i {
         pixel(47, 16 + i, #d2a47b);
         pixel(48, 16 + i, #ffdfa6);

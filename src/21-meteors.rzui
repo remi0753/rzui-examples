@@ -12,7 +12,7 @@ on setup() {
     fps(24);
     ramp(background, 0, 1, 0, 1);
     repeat 144 as y {
-        // 地平線に近づくほど赤みを増やす。
+        // Add more red near the horizon.
         let r = 8 + y * y / 180;
         let g = 12 + y / 3;
         let b = 37 + y * 3 / 4;
@@ -60,7 +60,7 @@ on draw() {
     circle(point(181.0, 29.0), 12.0, #fff1bf);
     circle(point(186.0, 25.0), 11.5, #13152f);
 
-    // 発生時刻も傾きも少しずつ異なる 3 本。尾から先に描く。
+    // Stagger the three meteors and vary their slopes. Draw each tail first.
     repeat 3 as j {
         let age = flash - float(j) * 0.91;
         if 0.0 < age && age < 1.64 {
@@ -80,7 +80,7 @@ on draw() {
         }
     }
 
-    // 大きな円を連ねると、稜線より下を少ない描画命令で隠せる。
+    // Overlapping circles hide the sky below the ridgeline with just a few drawing calls.
     repeat 76 as i {
         let x = 3.0 * float(i);
         let ridge = 105.0 + 9.0 * sin(x * 0.048) + 4.0 * sin(x * 0.12);

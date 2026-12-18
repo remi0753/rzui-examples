@@ -8,7 +8,7 @@ state elapsed = 0.0;
 on setup() {
     image(144, 108);
     fps(9);
-    // 外周 1 マスは常に空。左上にグライダー、右下にブリンカー。
+    // Keep the border empty. Start with a glider at the upper left and a blinker at the lower right.
     put(cells, 2 * 26 + 4, 1);
     put(cells, 3 * 26 + 5, 1);
     repeat 3 as i {

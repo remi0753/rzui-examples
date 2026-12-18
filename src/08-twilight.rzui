@@ -5,7 +5,7 @@ state colors = grid(108, 1);
 
 on setup() {
     image(180, 108);
-    // 各画素に行番号を入れ、RGB の表から空を一度だけ作る。
+    // Use the row number as a palette index and render the sky once.
     ramp(sky, 0, 1, 0, 1);
     repeat 108 as y {
         let r = min(255, 62 + y * 3);

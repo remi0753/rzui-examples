@@ -23,7 +23,7 @@ on setup() {
             }
         }
     }
-    // 岬のシルエットと水平線。
+    // Add the headland and the horizon to the background.
     repeat 68 as i {
         let x = 156 + i;
         let h = integer(float(i) * 0.22 + 2.0 * sin(float(i) * 0.14));
@@ -53,7 +53,7 @@ on update(dt) {
 on draw() {
     roll(background, 0);
     circle(point(74.0, 35.0), 13.0, #ffe3a2);
-    // 遠くの波ほど短い間隔で並べる。
+    // Space distant waves closer together.
     repeat 5 as row {
         let phase = t * 0.26 + float(row);
         let u = (phase - float(integer(phase / 5.0)) * 5.0) / 5.0;
@@ -75,7 +75,7 @@ on draw() {
         repeat 5 as j { pixel(x + j, 50 + y, #ffd5a2); }
     }
 
-    // 打ち寄せる水の層、白い縁、薄い泡を順番に重ねる。
+    // Layer the incoming water, the white edge and the scattered foam.
     repeat 3 as layer {
         repeat 76 as i {
             let x = float(3 * i);
@@ -95,7 +95,7 @@ on draw() {
         pixel(x, y, #ffe2a9);
         pixel(x + 1, y + 1, #cf8d6c);
     }
-    // V 字を描く海鳥。
+    // Draw each seabird as a shallow V.
     repeat 3 as bird {
         let a = t * 3.4 + float(bird);
         let x = 111.0 + 15.0 * float(bird) - 14.0 * sin(0.33 * t);

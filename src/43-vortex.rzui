@@ -13,7 +13,7 @@ state black = grid(1, 1);
 on setup() {
     image(144, 144);
     fps(30);
-    // 中心からの距離に比例する、接線方向の速度。
+    // Tangential speed increases in proportion to the distance from the center.
     ramp(u, 0, -1, 72, 1);
     ramp(v, 1, 0, -72, 1);
     repeat 256 as i {
@@ -38,7 +38,7 @@ on key(code, modifiers, chars) {
 on update(dt) {
     if !paused && 0.0 < dt {
         t = t + dt;
-        // 逆向きにたどった点から補間し、前の濃さの 253/256 を残す。
+        // Interpolate at the backtracked position and retain 253/256 of the dye concentration.
         let unit = clamp(integer(0.7 / dt), 8, 8192);
         warp(back, dye, u, v, unit, 253);
         swap(dye, back);

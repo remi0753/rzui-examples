@@ -26,7 +26,7 @@ on draw() {
         let y = float(i);
         circle(point(98.0 + 18.0 * sin(y * 0.06), y), 6.0, #5daabb);
     }
-    // ピンの先端が押した場所を指す。
+    // Anchor the tip of the pin at the click position.
     repeat 12 as k {
         circle(point(px, py - float(k)), float(k) * 0.57, #d44945);
     }

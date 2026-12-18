@@ -13,58 +13,58 @@ state closeup = true;
 on setup() {
     image(280, 304);
     fps(30);
-    // 内側から順に公転半径、見た目の半径、RGB、公転と自転の演出用の速さ。
-    // どの惑星も動きが見えるように実際の距離比や周期比は縮めている。
-    // 水星
+    // For each planet, store its orbital radius, display radius, RGB color, orbital speed and spin rate.
+    // Compress distances and periods so all eight planets move visibly.
+    // Mercury
     put(orbit, 0, 21);
     put(radius, 0, 2);
     put(colors, 0, 12562859);
     put(yearRate, 0, 190);
     put(dayRate, 0, 22);
 
-    // 金星
+    // Venus
     put(orbit, 1, 32);
     put(radius, 1, 3);
     put(colors, 1, 15576941);
     put(yearRate, 1, 126);
     put(dayRate, 1, -15);
 
-    // 地球
+    // Earth
     put(orbit, 2, 44);
     put(radius, 2, 4);
     put(colors, 2, 4955636);
     put(yearRate, 2, 90);
     put(dayRate, 2, 125);
 
-    // 火星
+    // Mars
     put(orbit, 3, 56);
     put(radius, 3, 3);
     put(colors, 3, 15562323);
     put(yearRate, 3, 68);
     put(dayRate, 3, 110);
 
-    // 木星
+    // Jupiter
     put(orbit, 4, 74);
     put(radius, 4, 8);
     put(colors, 4, 15773042);
     put(yearRate, 4, 41);
     put(dayRate, 4, 212);
 
-    // 土星
+    // Saturn
     put(orbit, 5, 95);
     put(radius, 5, 7);
     put(colors, 5, 16768132);
     put(yearRate, 5, 32);
     put(dayRate, 5, 185);
 
-    // 天王星
+    // Uranus
     put(orbit, 6, 114);
     put(radius, 6, 5);
     put(colors, 6, 9037275);
     put(yearRate, 6, 24);
     put(dayRate, 6, -83);
 
-    // 海王星
+    // Neptune
     put(orbit, 7, 130);
     put(radius, 7, 5);
     put(colors, 7, 7701237);
@@ -118,7 +118,7 @@ on draw() {
         let x = 140.0 + distance * cos(angle);
         let y = 140.0 + distance * sin(angle);
         let color = rgb(get(colors, i));
-        // 土星の輪の奥半分は本体の前に、手前半分は本体の後に描く。
+        // Draw the far half of the ring, then Saturn, then the near half.
         repeat 2 as half {
             if half == 1 {
                 circle(point(x, y), size, color);
@@ -138,7 +138,7 @@ on draw() {
         if i == 2 {
             circle(point(x + 7.5 * cos(t * 3.8), y - 7.5 * sin(t * 3.8)), 1.3, #e4e5d3);
         }
-        // 下端の拡大図では小さな惑星の自転も追える。
+        // The enlarged views make it easier to see the smaller planets spin.
         if closeup {
             let sx = 14.0 + 36.0 * float(i);
             let sy = 289.0;

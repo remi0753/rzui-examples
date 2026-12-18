@@ -26,7 +26,7 @@ on key(code, modifiers, chars) {
 
 on update(dt) {
     if !paused && 0.0 < dt {
-        // 1 回の更新は最大 12 ステップ。長い中断のあとも刻み幅を一定にする。
+        // Keep the time step fixed after a long pause. Run at most 12 steps per update.
         rest = rest + dt;
         if 0.1 < rest { rest = 0.1; }
         repeat 12 {

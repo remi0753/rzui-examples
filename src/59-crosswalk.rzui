@@ -34,7 +34,7 @@ on draw() {
         }
     }
     repeat 24 as y { pixel(97, 63 + y, #ede7d7); }
-    // 0〜3 秒は進む。3〜8 秒で停止。8 秒から再発進。
+    // Drive for three seconds, stop until the eight-second mark, then drive on.
     let clock = t - 13.0 * float(integer(t / 13.0));
     let red = !(clock < 3.0) && clock < 8.0;
     repeat 3 as i {
@@ -46,7 +46,7 @@ on draw() {
         if 2.0 < clock && clock < 3.0 { circle(point(77.0, 15.0), 5.0, #f8bf59); }
         else { circle(point(64.0, 15.0), 5.0, #68dca2); }
     }
-    // 発進と停止で滑らかに速度を変える。
+    // Ease into the stop and accelerate smoothly afterward.
     let before = float(max(0, integer((3.0 - clock) * 1000.0))) / 1000.0;
     let after = float(max(0, integer((clock - 8.0) * 1000.0))) / 1000.0;
     let x = 73.0 - 12.0 * before * before + 7.0 * after * after;
@@ -64,7 +64,7 @@ on draw() {
     }
     circle(point(x + 17.0, 71.0), 1.7, #fff4bf);
     circle(point(x + 17.0, 77.0), 1.7, #fff4bf);
-    // 交互に逆方向へ渡るので、周期の境目で位置が飛ばない。
+    // Alternate directions so the pedestrian stays in place when the cycle restarts.
     let reverse = mod(integer(t / 13.0), 2);
     let step = clamp(integer((clock - 3.5) * 24.0), 0, 93);
     let y = float(13 + reverse * 93 + (1 - reverse * 2) * step);

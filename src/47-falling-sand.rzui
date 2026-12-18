@@ -50,7 +50,7 @@ on update(dt) {
                             put(sand, below, grain);
                             put(sand, i, 0);
                         } else {
-                            // 真下に空きがなければ、左右の優先順をランダムに変える。
+                            // If the cell below is full, choose which diagonal to try first at random.
                             seed = nextSeed(seed);
                             let sign = mod(seed, 2) * 2 - 1;
                             if -1 < x + sign && x + sign < 36 && get(sand, below + sign) == 0 {

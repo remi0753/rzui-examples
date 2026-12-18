@@ -6,7 +6,7 @@ state tile = grid(7, 64);
 
 on setup() {
     image(96, 96);
-    // 8 × 8 の正方形を一つのスタンプにする。
+    // Build a reusable stamp for one 8 by 8 pixel square.
     repeat 64 as i {
         let base = i * 7;
         put(tile, base, mod(i, 8));
@@ -15,7 +15,7 @@ on setup() {
         put(tile, base + 5, 1);
         put(tile, base + 6, -1);
     }
-    // 1 行を 9 ビットで表す。例えば 257 は 100000001。
+    // Each row uses nine bits. For example, 257 is 100000001 in binary.
     put(mask, 0, 257);
     put(mask, 1, 387);
     put(mask, 2, 455);

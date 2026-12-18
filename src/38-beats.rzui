@@ -24,7 +24,7 @@ on update(dt) {
 on draw() {
     clear(#151d31);
     repeat 216 as x {
-        // 同じ瞬間の変位を上から順に比較する。
+        // Compare the two displacements and their sum at the same instant.
         let phase = float(x) * 0.18 - t * 4.0;
         let a = 13.0 * sin(phase);
         let b = 13.0 * sin(phase * 1.29);

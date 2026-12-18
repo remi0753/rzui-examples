@@ -48,7 +48,7 @@ on draw() {
                 circle(point(px, y + d), 1.05, #ae91d0);
             }
         }
-        // 上半分の半円に沿って傘の縁とハイライトを重ねる。
+        // Follow the upper semicircle to draw the rim and highlights of the bell.
         repeat 45 as i {
             let a = float(i) * 3.141592 / 44.0;
             let px = x + w * cos(a);

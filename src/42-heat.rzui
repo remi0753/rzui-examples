@@ -37,7 +37,7 @@ on key(code, modifiers, chars) {
 
 on update(dt) {
     if !paused && 0.0 < dt {
-        // 4 倍した中心と四方の値を 8 で割る。外周は常に 0。
+        // Weight the center by four, add its four neighbors and divide by eight. Keep the edges at zero.
         stepTime = stepTime + dt;
         repeat 4 {
             if 0.016666 < stepTime {
@@ -51,7 +51,7 @@ on update(dt) {
 }
 
 on draw() {
-    // 温度を 256 倍した整数で保持し、小数点以下を表示の直前まで残す。
+    // Store temperatures in units of 1/256 to keep fractional values until the final draw.
     combine(indices, heat, heat, 1, 0, 0, 256, 12288);
     palette(indices, zero, fire, black, #000000);
 }

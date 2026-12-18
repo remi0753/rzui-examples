@@ -4,7 +4,7 @@ state left = 0;
 state top = 0;
 
 on resize(cols, rows, generation) {
-    // ASCII 文字 9 個分の幅を引く。狭い画面では左端に寄せる。
+    // Reserve nine columns for the label and keep its left edge on screen.
     left = max(0, (cols - 9) / 2);
     top = rows / 2;
 }

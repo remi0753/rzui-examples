@@ -55,7 +55,7 @@ on update(dt) {
                 put(bars, current + 1, left);
             }
             current = current + 1;
-            // 右端の要素は確定したので、次の周回では除く。
+            // Skip the rightmost bar on the next pass. It has reached its final position.
             if current == last {
                 current = 0;
                 last = last - 1;

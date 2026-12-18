@@ -11,7 +11,7 @@ state stations = grid(8, 1);
 on setup() {
     image(208, 200);
     fps(20);
-    // 1 区間を高さ 2 画素で描く。長さは stamp の倍率で変える。
+    // Draw each strip two pixels high. Scale the stamp to set its width.
     repeat 64 as j {
         let base = 7 * j;
         put(strip, base + 1, j / 32);
@@ -20,7 +20,7 @@ on setup() {
         put(strip, base + 5, 1);
         put(strip, base + 6, -1);
     }
-    // 観測点を x * 1000 + y で保存。
+    // Pack each station's coordinates as x * 1000 + y.
     put(stations, 0, 144035);
     put(stations, 1, 133073);
     put(stations, 2, 132088);
@@ -30,10 +30,10 @@ on setup() {
     put(stations, 6, 57126);
     put(stations, 7, 38142);
 
-    // 海岸線の模式図。下 3 桁は右端、次の 3 桁は左端、残りは上からの位置。
-    // 例として 20146162 は y = 20 の x = 146〜162 を塗る。
+    // Encode each coastline strip as y * 1000000 + left * 1000 + right.
+    // For example, 20146162 fills x = 146 through 162 at y = 20.
 
-    // 北海道
+    // Hokkaido
     put(coast, 0, 8153153);
     put(coast, 1, 10151154);
     put(coast, 2, 12146146);
@@ -74,7 +74,7 @@ on setup() {
     put(coast, 37, 48126132);
     put(coast, 38, 50129131);
 
-    // 本州
+    // Honshu
     put(coast, 39, 50135135);
     put(coast, 40, 52131135);
     put(coast, 41, 54125128);
@@ -165,7 +165,7 @@ on setup() {
     put(coast, 126, 136079086);
     put(coast, 127, 138081084);
 
-    // 四国
+    // Shikoku
     put(coast, 128, 130073073);
     put(coast, 129, 132068075);
     put(coast, 130, 134061076);
@@ -179,7 +179,7 @@ on setup() {
     put(coast, 138, 146053056);
     put(coast, 139, 148054057);
 
-    // 九州
+    // Kyushu
     put(coast, 140, 136039039);
     put(coast, 141, 138030030);
     put(coast, 142, 138034042);
@@ -204,7 +204,7 @@ on setup() {
     put(coast, 161, 164033034);
     put(coast, 162, 164037040);
 
-    // 佐渡・淡路・対馬・南西諸島など
+    // Sado, Awaji, Tsushima, the Nansei Islands and other small islands
     put(coast, 163, 92115116);
     put(coast, 164, 94114115);
     put(coast, 165, 130077078);
@@ -248,7 +248,7 @@ on update(dt) {
 
 on draw() {
     clear(#10283f);
-    // 緯線・経線の目印と陸地を順番に描く。
+    // Draw the map grid first, then the land.
     repeat 8 as row {
         repeat 13 as x { pixel(16 * x, 24 * row, #28506a); }
         repeat 13 as y { pixel(24 * row, 16 * y, #28506a); }
@@ -263,7 +263,7 @@ on draw() {
         pixel(left + width, y + 1, #3a887b);
     }
 
-    // 表示上の速さは P 波が毎秒 48 画素、S 波が毎秒 28 画素。
+    // The P wave travels at 48 pixels per second and the S wave at 28.
     let p = t * 48.0;
     let s = t * 28.0;
     repeat 328 as i {

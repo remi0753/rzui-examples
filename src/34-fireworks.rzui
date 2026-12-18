@@ -43,7 +43,7 @@ on draw() {
             repeat 10 as i { pixel(integer(x), integer(height) + i, #f88e61); }
         } else {
             let u = age - 0.95;
-            // 各花火の外側ほど初速が大きい。下向きの変位は時間の二乗に比例。
+            // Faster sparks form the outer rim. The distance they fall grows with time squared.
             repeat 42 as k {
                 let a = float(k) * 2.39996;
                 let speed = 15.0 + float(mod(17 * k, 24));

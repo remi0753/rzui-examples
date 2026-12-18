@@ -41,7 +41,7 @@ on draw() {
     repeat 36 as i {
         pixel(mod(53 * i, 192), mod(i * 71, 44), #bac4eb);
     }
-    // 屋上の高さと点灯する窓を棟ごとに変える。
+    // Vary the roof height and the pattern of lit windows from building to building.
     repeat 16 as tower {
         let x = tower * 13;
         let y = 54 + mod(39 * tower, 25);
@@ -66,7 +66,7 @@ on draw() {
         pixel(x, 85, #0e1229);
         pixel(x, 86, #0e1229);
     }
-    // 車列が完全に画面を出てから左側に戻す。
+    // Wait for the last car to leave the frame before bringing the train back on the left.
     let head = mod(integer(t * 44.0), 416) - 40;
     repeat 4 as car {
         let x = head - 45 * car;

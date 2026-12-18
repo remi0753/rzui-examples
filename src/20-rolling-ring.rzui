@@ -3,7 +3,7 @@ rzui 2;
 state t = 0.0;
 state paused = false;
 
-// 半径 64 と 24。中心が一周する間に小円は逆向きに 40/24 回転する。
+// With radii 64 and 24, the inner circle turns 40/24 times in reverse per orbit.
 fn center(a: Float) -> Point = point(80.0 + 40.0 * cos(a), 80.0 + 40.0 * sin(a));
 fn trace(a: Float) -> Point = point(80.0 + 40.0 * cos(a) + 24.0 * cos(a * 5.0 / 3.0), 80.0 + 40.0 * sin(a) - 24.0 * sin(a * 5.0 / 3.0));
 

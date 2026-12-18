@@ -13,7 +13,7 @@ on setup() {
     put(inks, 1, 6013640);
     put(inks, 2, 16760163);
     put(inks, 3, 16743042);
-    // 格子に左から順に見本の色を置く。
+    // Place three color samples side by side on the grid.
     repeat 3 as i {
         repeat 25 as x {
             repeat 25 as y {

@@ -24,7 +24,7 @@ on update(dt) {
 
 on draw() {
     clear(#0c1c32);
-    // 音源は毎秒 24 画素、波面は毎秒 36 画素で右と左に進む。
+    // The source moves at 24 pixels per second. Wavefronts expand at 36 pixels per second.
     let x = -24.0 + 24.0 * t;
     let delay = t - float(integer(t * 1.6)) / 1.6;
     repeat 10 as wave {

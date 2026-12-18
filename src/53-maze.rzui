@@ -14,7 +14,7 @@ state found = false;
 on setup() {
     image(33, 25);
     fps(24);
-    // 奇数座標が部屋。間の 1 マスが壁。
+    // Rooms have odd coordinates. The cell between adjacent rooms is a wall.
     put(steps, 0, -33);
     put(steps, 1, 1);
     put(steps, 2, 33);
@@ -54,7 +54,7 @@ on update(dt) {
                 let direction = mod(mod(seed, 4) + i, 4);
                 let step = get(steps, direction);
                 let there = here + 2 * step;
-                // 左右端を越えて前後の行へ回り込まないようにする。
+                // Prevent a horizontal step from wrapping into the previous or next row.
                 let boundary = (col == 1 && step == -1) || (col == 31 && step == 1);
                 if !found && !boundary && 0 < there && there < 825 && get(maze, there) == 0 {
                     put(maze, here, 2);
@@ -73,7 +73,7 @@ on update(dt) {
                     put(maze, (previous + here) / 2, 1);
                     put(maze, previous, 3);
                 } else {
-                    // 完成した迷路に入口と出口を開ける。
+                    // Open the entrance and exit once the maze is complete.
                     put(maze, 33, 1);
                     put(maze, 791, 1);
                 }

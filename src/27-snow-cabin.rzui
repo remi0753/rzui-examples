@@ -41,7 +41,7 @@ on draw() {
             circle(point(x, 85.0 - h + h * f), 2.1 + f * 8.0, #1d4454);
         }
     }
-    // 大きな雪片より後ろに小屋を置く。
+    // Draw the cabin behind the large snowflakes.
     repeat 42 as x {
         let roof = 46 + max(x - 21, 21 - x);
         repeat 46 as y {

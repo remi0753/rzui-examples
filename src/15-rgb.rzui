@@ -7,7 +7,7 @@ on setup() {
 
 on draw() {
     clear(#141a29);
-    // 上から赤、緑、青。0〜100 の値を 0〜255 に変換する。
+    // The sliders control red, green and blue from top to bottom. Scale each from 0-100 to 0-255.
     let r = controlValue("red") * 255 / 100;
     let g = controlValue("green") * 255 / 100;
     let b = controlValue("blue") * 255 / 100;

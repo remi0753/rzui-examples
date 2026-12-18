@@ -47,7 +47,7 @@ on update(dt) {
     if !paused && 0.0 < dt {
         repeat 24 {
             if n < 3722 {
-                // 61 × 61 までなので、61 以下の約数を探せば十分。
+                // The largest number is 61 squared, so trial divisors through 61 suffice.
                 prime = 1 < n;
                 repeat 60 as k {
                     let d = k + 2;
@@ -61,7 +61,7 @@ on update(dt) {
                 n = n + 1;
                 left = left - 1;
                 if left == 0 {
-                    // 90 度曲がる。2 辺進むごとに長さを 1 増やす。
+                    // Turn 90 degrees and increase the side length after every second turn.
                     let oldX = dx;
                     dx = dy;
                     dy = -oldX;
